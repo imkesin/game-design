@@ -25,6 +25,10 @@ edge costs**, not tracked as permits.
 3. **Public-private opportunist (subsidies):** divert trunks to underserved nodes to capture BEAD
    grants that subsidize the core network.
 
+> **2026-11-17 (faces map): no Terminals.** Hub and Terminal merge into one piece, the **Hub** (16 ×
+> 16 × 8 block, one per town). Micro (cabinet) and macro (relay) can't both be shown elegantly.
+> Terminal rules below are stale until a doc pass.
+
 ## Terminology
 
 Provisional; audit when the pitch is written. Source thread used PoP/FDH; game terms stay
@@ -85,6 +89,27 @@ behind it, they pay you **cash once** and you take a **Receipt token**, framed a
 contracts from them. No upkeep, no path tracing at income time. Receipts are one of the three ladder
 proofs and are spent on a step.
 
+**Rentals on the faces map (2026-11-17):** zones (faces) fill with houses (connected customers). A
+Hub serves every zone it touches. A rival **rents** a Hub once and keeps the right for the game:
+they may connect any number of houses in that Hub's adjacent zones, and lay cable out of it
+(splicing is just using a rented Hub, no separate rule). **Rent is its own action** (user,
+2026-11-17): action economy, so a player who built their own Hub moves faster than one who must rent
+first. Which tile carries it `TBD`. **2026-11-20: shown as an 8mm cube in the Terminal's sidecar
+(COMPONENTS.md); the slab/server-rack below is superseded.** Was: a **server rack**: the renter's 12×12×5mm slab sits
+centred on the owner's 16 × 16 × 8mm Hub; max one per player per Hub, so at most 2 renters on the
+2–3p board. Rental slabs are their own supply, so renting never counts toward the Hub end trigger.
+**The owner can't refuse** (regulated open access). Houses don't record which Hub serves them.
+
+**Rental agreements (2026-11-17, likely supersede Receipts):** each Rent, the renter hands the owner
+one **agreement card in the renter's color**. The slab is the access (where); the card is the
+receivable (who owes whom). **Rent payment:** on each Rent action, pay **$1 per own-color card held
+by others**, new one included, so the nth live agreement costs $n. Agreements sit in a **central supply**, sorted by color (no
+player holds their own color); owners keep held agreements **face up**, so you count your color in
+front of rivals. Money goes player to player, never the bank (closed economy). **Consume:** the owner may
+spend an agreement to boost their engine / Refinance; the card returns to the central supply; the renter stops
+owing on it, but **the slab stays** (access is permanent). Not realistic, but sells "renters are an
+asset you can trade away." Can't afford the payment → can't Rent. What consuming buys `TBD`.
+
 ### Costs (provisional, mirror real capital budgets: civil work is 70–80% of spend)
 
 | Piece        | Cost     | Role                                                                                                                       |
@@ -95,6 +120,10 @@ proofs and are spent on a step.
 | Light a Hub  | TBD      | Drop cost; higher for the second lighter in a node.                                                                        |
 
 ### Credit Rating ladder (victory engine)
+
+> **2026-11-19: 2D credit track** (rows = rating, columns = leverage; Capitalize moves right and
+> can drop you a row, Collect moves left, cash only at the left edge). Spec in
+> [ACTIONS.md](./ACTIONS.md) "Credit track is 2D". Supersedes Debt markers below.
 
 - No generic VP. A discrete track of 4 tiers × notches (source: 10–12 steps, `B-` → `AAA`; my
   suggestion: 8, see Tensions). Ties broken by cash on hand.

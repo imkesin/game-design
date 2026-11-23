@@ -1,94 +1,83 @@
-# Fiber: action tiles (thinking doc, not for print)
+# Fiber: actions (thinking doc, not for print)
 
-Draft 2026-11-05; **overhauled 2026-11-10** (6 paired tiles, flip actions dropped). Unknowns are
-**placeholders** (`$A`, `TBD`), not invented numbers. Companion to [DESIGN.md](./DESIGN.md).
+State as of 2026-11-20. Unknowns are `TBD`, not invented numbers. The old 6-tile Day/Night shell is
+in git history (`8c1d01d`). Companion to [DESIGN.md](./DESIGN.md).
 
-## Shape
+## On the board
 
-- **6 double-sided tiles** beside the map. Each tile is one department: a **Day** action on one
-  face, its **Night** counterpart on the other. Only the face-up side is usable, so **6 worker
-  spaces** are open at any time.
-- **Workers:** white place on Day faces, black on Night faces. Each player starts 2 white + 2 black.
-- **Crowding:** a space costs more for each worker already on it.
-- **Flip** (a turn's action instead of placing): pick a tile (or fixed order, see open questions),
-  **take all workers on it into your own supply** (rivals' too), turn it over. That's all: **no
-  global effect, no Refinance, no fixed board actions.**
-- **Workers circulate** (2026-11-10): flipping takes rivals' workers, so counts and white/black mix
-  shift between players. A flip is also **denial**: it strips a busy tile of everyone's workers.
-- **Floor:** at least 1 tile of each side face-up, so the most lopsided board is 5/1.
-- **Pattern:** Day usually _starts_ something, Night _completes_ it (place → splice, capitalize →
-  refinance, market → bill). Cable/Hub is the exception: Night cable opens nodes for next Day's
-  Hubs.
+- **Terminal:** one per town, player color. Capacity to work from. (Hub and Terminal merged; "Hub"
+  is retired.)
+- **Cable:** one per edge (feeder fiber).
+- **Home:** a connected customer, in a **zone** (a map face enclosed by links).
+- **Commissioner:** neutral pawn in a zone.
 
-## Placeholder key
+## The 10 verbs
 
-| Symbol | Meaning                           | Guess |
-| ------ | --------------------------------- | ----- |
-| `$L`   | Capital raised per Capitalization | ~$5   |
-| `D`    | Income lost per Debt marker       | 1     |
-| `$i`   | Billing per Lit Hub               | TBD   |
+| Verb           | Does                                                             | Costs                                  |
+| -------------- | ---------------------------------------------------------------- | -------------------------------------- |
+| **Build**      | Place your Terminal in a town your cable reaches                 | cash `TBD`                             |
+| **Rent**       | Put your cube in a rival's Terminal sidecar; use it as your own  | `$n` to the owner + agreement card     |
+| **Lay**        | Cable along an edge out of your own or rented Terminal           | cash `TBD`                             |
+| **Market**     | Stage your own homes on the off-map side board (not by zone)     | cash + **attention**                   |
+| **Connect**    | Move staged homes into a zone your own or rented Terminal touches | the action only                       |
+| **Lobby**      | Move the Commissioner to an adjacent zone                        | `$base + $h × homes there`, to bank    |
+| **Capitalize** | Take cash (by your row); move right on the credit track          | leverage                               |
+| **Collect**    | Move left on the credit track, by homes                          | none                                   |
+| **Refinance**  | Move up a row on the credit track                                | cash + 1 proof                         |
+| **Reinvest**   | Upgrade your company (mat)                                       | mainly **Incentives**                  |
 
-## The 6 tiles
+Chain: `Capitalize → Build | Rent → Lay → Market → Connect → Collect → Refinance`.
+Side loop: board verbs near the Commissioner → Incentives → Reinvest. Lobby steers the side loop.
 
-| # | Tile         | Day                                                                           | Night                                                                                |
-| - | ------------ | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| 1 | Construction | **Place Hubs** (Unlit) in nodes your network already reaches.                 | **Lay cable** along an edge (printed dots).                                          |
-| 2 | Terminals    | **Place a Terminal**, Unspliced side up, in a node's Terminal slot.           | **Splice:** flip one of your Terminals to Active. Cable may now leave that node.     |
-| 3 | Government   | **Gather permits.** TBD.                                                      | **Lobby:** move the Commissioner (only to a node with equal or less coverage).       |
-| 4 | Finance      | **Seek capitalization:** take `$L` and a Debt marker.                         | **Refinance:** step the credit ladder (cash + 1 proof); maybe also restructure Debt. |
-| 5 | Sales        | **Marketing:** light Unlit Hubs (drop cost; 2nd lighter in a node pays more). | **Billing:** collect income from your Lit Hubs.                                      |
-| 6 | Reinvestment | Player-board upgrade, Day flavour. TBD.                                       | Player-board upgrade, Night flavour. TBD.                                            |
+## Rent
 
-Tile names are my labels; the verbs are the user's.
+- The owner can't refuse (regulated open access). Access is permanent.
+- The renter hands the owner an **agreement card** in the renter's color. Pay the owner **$1 per own
+  card held by others**, new one included (nth live agreement costs `$n`). Player to player.
+- Rent is its own action on purpose: building your own Terminal is faster than renting first.
 
-### Readings to confirm
+## Market and attention
 
-- **Construction:** Hubs need cable reach (as before). With Hubs and cable on one tile, Day forces
-  **local building** (densify where you already are) before Night **expansion**.
-- **Terminals:** placed directly, no longer upgraded from a Hub. Hubs never return to supply, so
-  supplies run down faster (see the supply-race end trigger in DESIGN.md).
-- **Refinance:** now the **only** source of ladder steps, gated by Night and black workers. The
-  metronome becomes "1 step per Refinance action".
-- **Billing:** replaces income paid at Refinance / flip-income. Income track (Brass-style) vs
-  per-Lit-Hub count still open.
-- **Debt** is now in (user named "taking on debt").
+- Staged homes are the marketer's own; only they can Connect them.
+- Rivals' staged homes make your Market cost more. Formula: **the user is designing it.**
 
-## Coverage check
+## Commissioner and Incentives
 
-| Verb                  | Where                                                        |
-| --------------------- | ------------------------------------------------------------ |
-| Place Hub             | 1 Day                                                        |
-| Lay cable             | 1 Night                                                      |
-| Place Terminal        | 2 Day                                                        |
-| Activate Terminal     | 2 Night                                                      |
-| Permits               | 3 Day (TBD)                                                  |
-| Move Commissioner     | 3 Night                                                      |
-| Cash / Debt           | 4 Day                                                        |
-| Ladder step           | 4 Night                                                      |
-| Light a Hub           | 5 Day                                                        |
-| Income                | 5 Night                                                      |
-| Player-board upgrades | 6 Day / 6 Night (TBD)                                        |
-| BEAD grant            | building into Commissioner's node (unchanged); maybe permits |
-| Receipts              | rivals building/lighting through your Terminal (unchanged)   |
+- **Build, Lay or Connect** touching the Commissioner's zone earns **1 Incentive per action** (a
+  Terminal on its corner, a cable on its border, a home inside it).
+- **Lobby** to an adjacent zone; more homes there (any color) costs more. Empty ground is cheap, so
+  the Commissioner drifts to the frontier.
 
-Dropped from the old 12-tile draft: Anchor Desk, Tariff Desk, Roadshow/securitize, IRU sale, Legacy
-blocker clearing, Commissioner settlement. Some may return as Reinvestment upgrades.
+## Credit track (2D)
 
-## Open questions
+Rows = rating (up is better). Columns = leverage (right = more borrowed). One token per player.
 
-- **Permits:** what they are and what they gate.
-- **Reinvestment:** what the player board upgrades; how Day and Night upgrades differ.
-- **Ladder pace:** Refinance is Night-only. If Finance sits on Day a long time, nobody climbs. Is
-  that a feature (flip pressure) or a stall?
-- **Crowding:** 6 spaces, up to 16 workers at 4p, color-locked. Likely very tight; crowding cost
-  scale matters a lot.
-- **Flip choice / sweep (user proposal, 2026-11-10):** all 6 tiles start **Day**. Flips sweep in a
-  fixed order, end to end, until all are Night, then sweep back to Day. Fixed order makes the
-  next-to-flip tile a known prize but removes free-pick denial. Not final.
-- **Flip spam** (soaking workers by flipping repeatedly): user says don't worry about it for now.
-- **Tile order:** fixed or shuffled at setup?
-- **Flipper's perk:** probably unneeded; taking rivals' workers is the reward.
-- **Worker hoarding:** can one player snowball workers? Is there a cap, or a floor for a player left
-  with none (flip is always available, so an empty hand can still act)?
-- **Crowding** (user agrees it's the worst problem): 6 actions is a deliberate trim; fix by cost
-  scale or worker count, not more tiles.
+- **Capitalize:** move right. Past the last column → **fall a row**, pinned to its last column.
+- **Bottom row, last column:** Capitalize still pays **1 coin** (no soft-lock).
+- **Collect (to playtest):** earn 1 step left per `h` homes; each step you can't take becomes **$1**.
+  Subscriber income is small next to capital, on purpose.
+- **Refinance:** up a row, same column, at any leverage. Proofs `TBD` (candidates: agreements held,
+  homes connected).
+- **End:** highest row wins; tiebreak further left.
+
+## Action selection (open, the big one)
+
+**Goal:** roundless. No upkeep, income phase or draw step; few moments that recall all workers.
+
+**Why the old shell failed:** Day/Night faces held **steps of one chain** (Build | Lay), so a
+face-up state could lock a step out, and the start did.
+
+Candidates:
+
+1. **Flip shell, repaired:** flipping a tile returns its workers to the flipper; faces pair
+   **alternatives** (Build/Rent, Capitalize/Collect, Lobby/Reinvest); Lay and Connect always open.
+2. **Bump-back:** placing on an occupied space sends that worker home.
+3. **Place one, take one:** place a worker and act, then pick up another of yours and act there.
+4. **Rondel:** no workers; move a marker around a ring of the 10 verbs.
+
+## Open
+
+- Build and Lay costs; where play starts (backbone exits?).
+- Attention formula (user's).
+- Refinance proofs; Reinvest upgrades and whether they also cost cash.
+- `h` (homes per Collect step); Capitalize amounts per row; ladder size.

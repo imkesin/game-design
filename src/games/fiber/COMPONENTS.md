@@ -25,6 +25,18 @@ unknown is `TBD`, not invented.
   different piece). Terminal slot is never shared with Hub slots, so nothing stacks.
 - Counts per player: `TBD`. Hubs, Terminals and cables all live on the player mat; emptying any one
   triggers the end (DESIGN.md). Scaling by player count: see **Board and player counts**.
+- **Faces map set (2026-11-17):** cable stick 20 × 5 × 5; **houses** in player color (size `TBD`),
+  connected customers in zones; **Hub** 16 × 16 × 8mm player-color block in the town slot;
+  **rental slab** 12 × 12 × 5mm player color, centred on a rival's Hub like a server rack (2mm of
+  Hub rim shows, so owner vs renter reads by size, even from above; max stack 18mm at 3p); **rental
+  agreement cards** in player color, one per slab (count `TBD`), kept in a central supply by color, held face up by the owner
+  of the Hub. No printed slot for rentals.
+- **Sidecar trial (2026-11-20, user unsure; doesn't scale):** town footprint **24 × 16mm**: 16mm Terminal square
+  on the left, an **8 × 16mm sidecar** on the right holding up to **two 8mm renter cubes** (one per
+  rival on the 2–3p board). User: rectangles on rectangles aren't good enough. Sidecar likely
+  **unprinted** (clear space, no halos). Supersedes the rental slab. Doesn't scale past 2 renters
+  (4–5p side `TBD`). Map not yet re-solved for the wider towns. Alternative (Concordia-style):
+  loose 8mm cube beside the Terminal, no slot, rent cost rises per renter already there.
 - Not yet sized: **Commissioner** pawn, **Legacy Telco** blockers, **Receipt** / **BEAD** tokens,
   workers.
 

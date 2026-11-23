@@ -1,6 +1,7 @@
 import type { Game } from "~/shared/game"
 import { CityPage } from "./routes/CityPage"
 import { FacesPage } from "./routes/FacesPage"
+import { FacesPrintPage } from "./routes/FacesPrintPage"
 import { MapPage } from "./routes/MapPage"
 import { MatPage } from "./routes/MatPage"
 import { PrintPage } from "./routes/PrintPage"
@@ -15,6 +16,7 @@ export const fiber: Game = {
     "/print": PrintPage,
     "/mat": MatPage,
     "/city": CityPage,
-    "/faces": FacesPage
+    "/faces": FacesPage,
+    "/faces/print": FacesPrintPage
   }
 }
