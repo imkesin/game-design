@@ -1,6 +1,8 @@
 # <TITLE> (working slug: `smugglers`)
 
 - **Status:** seed (2026-11-23). Interview in progress; nothing numbered, mapped or playtested.
+  2026-11-24: map visuals parked as good enough; now rebuilding from the smugglers' economic loop
+  (designed as a smugglers-only Euro first, the Navy added afterwards as tension).
 - **Hook:** a many-vs-one game built on the
   [Two Generals Problem](https://en.wikipedia.org/wiki/Two_Generals%27_Problem): coordinating over
   an unreliable channel.
@@ -10,6 +12,85 @@
 
 You and the other players are a team of **smugglers** (the "many") trying to slip past the **Royal
 Navy** (the "one").
+
+### Aspiration (2026-11-24)
+
+Thematic north star; not all of it needs to be on the table.
+
+- **Smugglers** extract enough economic value through contraband to buy **Legitimacy** and found
+  **independent Free Ports** that compete with the Crown's.
+- **The Royal Navy** is a regional monopoly: it must control trade to pay for its fleet, and needs
+  that revenue to defend its own legitimacy.
+
+### Smugglers' core loop
+
+Design it as a smugglers-only Euro first: it must be satisfying with no Navy on the board. The Navy
+is then an added, strong tension.
+
+1. **Acquire** goods.
+2. **Sell** goods.
+3. **Invest** the money: buy Legitimacy, found Free Ports. These advance the smugglers toward
+   victory.
+
+**Design principle:** smugglers should sometimes want to work together and sometimes want to spread
+out. Rules that make being together good in one place and costly in another drive that interplay
+(e.g. strength in numbers against the Navy vs. crowding at sources).
+
+#### 1. Acquire
+
+- Four goods, lowest to highest value. Scarcer goods are worth more.
+
+  | Good       | Sources                        | Stock (finite) |
+  | ---------- | ------------------------------ | -------------- |
+  | **Sugar**  | 2                              | large          |
+  | **Rum**    | 1                              | medium         |
+  | **Spices** | 1                              | small          |
+  | **Pearls** | 1, remote (few lanes, far out) | special, below |
+
+- **Stock:** each source holds a finite pool of cubes. Loading takes from it, and a crowd empties
+  it.
+- **Loading** (Sugar, Rum, Spices): the first good is free (no cold-start problem). Each extra good
+  costs **1 + one per other smuggler already on the island** gold: spend money for action
+  efficiency, and a crowd drains a source expensively.
+  - Alone: free, 1, 1, … With one ally there: free, 2, 2, …
+- **Pearls:** **1 pearl, only for the first smuggler to arrive** at the Pearl island that round.
+  Later arrivals get nothing, and a smuggler who stays there (Anchor) gets nothing. An escort gains
+  nothing personally: guarding a pearl run is a costly favor to the team, and the remote island is a
+  natural Navy ambush.
+- _Open:_ stock sizes and refill rule (per round? when emptied? never?); hold size (suggest 3);
+  starting prices per good. The map needs 5 sources (v0 has 3).
+
+#### 2. Sell
+
+- Each market has a price per good that **drops with every sale and does not recover** (except
+  through special effects), down to a **minimum** value. Selling the same good in the same place
+  wears it out, so smugglers are pushed to other markets for their demand.
+- _Open:_ starting prices per market and good (does each market crave one good?), the drop per sale,
+  the floor.
+
+#### 3. Invest
+
+- **Purse:** gold is per ship, so loading costs are personal choices. Smugglers on the **same
+  island** may pool gold to invest: investing is a rendezvous.
+- **Buildings:** each island has **one building of its own**, printed on it with its own cost and
+  effect: you can't put a Lighthouse everywhere. Constructing it (shared, for the whole team) makes
+  that island more powerful (team engine building) and advances the Legitimacy track. Whether "Free
+  Port" survives as a concept is unclear.
+  - e.g. a source's **Warehouse**: +1 free good when loading there.
+  - e.g. a market's **Trading House**: each sale there also advances Legitimacy directly.
+- **Legitimacy** is the smugglers' general goal: to be respected as a business competing with the
+  monopoly. A track the smugglers advance; like _Not Alone_, the Navy advances from the other side
+  as it boosts its Authority over the islands.
+
+### Islands and action spaces
+
+Every island has a purpose: an action on arrival and one building of its own. The stack-ranked
+catalog, troops and bribery live in [ISLANDS.md](./ISLANDS.md), built for quick iteration. Hand
+management is Concordia-style (all cards in hand or played pile, no deck).
+
+### Navy's core loop
+
+TBD. Lead from the aspiration: revenue from controlled trade pays for the fleet.
 
 ## Kernel
 
@@ -72,7 +153,9 @@ With 2 smugglers, sender and receiver alternate, so an ack can land next round a
 ### Hand management (Concordia-style)
 
 - Played sail cards go to your **played pile**, face-up.
-- **Anchor** card: stay put and return your whole played pile to hand.
+- **Anchor** card: stay put and return your whole played pile to hand. Anchoring is **not an
+  arrival**, so it does **not** trigger the island's action (no loading, selling or pearls). Island
+  actions happen only when you sail in.
 - Packet cards are a **transfer**: they leave your hand for good and join the receiver's. Lost or
   intercepted cards leave the game, so decks shrink over time.
 - **Upgrades:** market islands show a card row. Buy by **spending contraband** instead of delivering
@@ -95,6 +178,9 @@ With 2 smugglers, sender and receiver alternate, so an ack can land next round a
 
 ## Winning
 
+> **2026-11-24:** superseded in direction by the core loop above (victory through Legitimacy and
+> Free Ports); kept until the new win condition is written.
+
 - **Smugglers:** cargo quota. Load contraband at **source** islands and deliver N of it to
   **market** islands (or spend it there on upgrades). A few of each, so the Navy has chokepoints.
 - **Navy:** the clock runs out first. **Each capture advances the clock**, so a big fight (the Navy
@@ -107,8 +193,8 @@ Routes: `/smugglers` (preview), `/smugglers/print/map` (4 Letter sheets), `/smug
 - **Board:** TGC 20×20in quad-fold. Each 10in panel uses only its 7.5×7.5in square anchored to the
   folds, so the map is one 15×15in field. Nothing leaves the field (checked on the preview), so a
   **home print is 4 Letter sheets**, one quadrant each, cut and butted into a 15×15in board.
-- **Map:** 12 islands, 3 per quadrant. Haven (Pirate home), Fort (Navy home), Gaol (Jail), 3
-  Sources, 3 Markets, 3 islets.
+- **Map:** 12 islands, 3 per quadrant. Hideaway (Pirate home), Port Royal (Navy home), Gaol (Jail),
+  3 Sources, 3 Markets, 3 islets.
 - **Directed lanes:** each lane is a one-way arrow; A→B says nothing about B→A. Some lanes have no
   return (currents). Each runs from an open chevron tail to an open chevron head, with clear water
   between both ends and the rims.
@@ -132,6 +218,35 @@ Routes: `/smugglers` (preview), `/smugglers/print/map` (4 Letter sheets), `/smug
 - **Decks:** smuggler starter = 2 of each suit + 2 grey + 1 Anchor (9). Navy = 3 of each suit + 1
   Anchor + 2 Intercept (12). Print run: 2 smugglers + Navy = 30 cards.
 - Pawns and contraband: any cubes or meeples.
+
+## Map generator (v0 built, 2026-11-25)
+
+`npm run smugglers:gen` → `gen/maps.json` → view at `/smugglers/gen`. Constraints live in
+`gen/constraints.ts` (rules must be 0, wishes rank). Findings:
+
+- The A–E constraints already solve at 7 islands with no fillers; 14 islands is the preferred size.
+- **Two-way pairs aren't needed.** A "few two-way pairs" wish drops them to 0 (an easy retreat is
+  dull) at the cost of ~30 corridors for 14 islands. Maps then read as currents, not roads: every
+  non-base island keeps exactly 2 exits, the quickest way back is a 3-hop loop, and some fillers
+  become whirlpools with 5+ lanes in (natural Navy ambush spots).
+- **Lanes in: 2–4**, like lanes out (a choice of approach, no whirlpools). This makes the map tight
+  (almost every island is 2 in / 2 out), so 0 two-way pairs then costs 2–3 crossings.
+- **Two-way pairs are tolerated, not banned:** up to 10% of corridors cheaply, hard cap at a third
+  (a supermajority stays one-way). Maps settle on exactly 2 pairs with 0 crossings.
+
+Search for maps instead of hand-placing them. Island count and positions are free; the search scans
+island counts to find roughly how few islands the wanted properties need.
+
+- **Terms:** a **lane** is one-way (A→B) and carries 1–3 suits; a **shared lane** carries 2+; a
+  **two-way pair** is A→B plus B→A; a **corridor** is any island pair joined by lanes.
+- **Two-way pairs** are drawn as two parallel lines (as in v0), but count as one corridor for
+  crossings.
+- **Drawability:** corridors = 3n − suits merged into shared lanes − two-way pairs. A readable map
+  needs roughly 1.5n–2n corridors, so shared lanes and two-way pairs are load-bearing.
+- **Crossings** are allowed but rare (start at ≤10% of corridors); survivors become deliberate
+  currents. Corridors default to natural neighbors (Delaunay), with long ones penalized.
+- **Pipeline:** search graph + rough positions (annealing) → rank → polish the winners with the
+  existing layout relaxation, keeping each island's lane order.
 
 ## Open questions
 

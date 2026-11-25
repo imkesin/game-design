@@ -40,7 +40,7 @@ export const FIELD_AIR = 3
 
 export const ISLAND_R = 22
 
-export type Role = "haven" | "fort" | "gaol" | "source" | "market" | "islet"
+export type Role = "hideaway" | "portRoyal" | "gaol" | "source" | "market" | "islet"
 
 export type Island = { id: string; name: string; role: Role; x: number; y: number }
 
@@ -54,11 +54,11 @@ export const ISLANDS: readonly Island[] = [
   // NW
   { id: "rum", name: "Rum Cove", role: "source", ...at(5, 4) },
   { id: "shoals", name: "Shoals", role: "islet", ...at(8, 5) },
-  { id: "haven", name: "Haven", role: "haven", ...at(4, 8) },
+  { id: "hideaway", name: "Hideaway", role: "hideaway", ...at(4, 8) },
   // NE
   { id: "gull", name: "Gull Rock", role: "islet", ...at(12, 4) },
   { id: "bazaar", name: "Bazaar", role: "market", ...at(15, 5) },
-  { id: "fort", name: "Fort", role: "fort", ...at(15, 8) },
+  { id: "portRoyal", name: "Port Royal", role: "portRoyal", ...at(15, 8) },
   // SW
   { id: "silk", name: "Silk Bay", role: "source", ...at(5, 12) },
   { id: "reef", name: "Reef", role: "islet", ...at(8, 15) },
@@ -70,8 +70,8 @@ export const ISLANDS: readonly Island[] = [
 ]
 
 export const ROLE_LABEL: Record<Role, string> = {
-  haven: "Pirate home",
-  fort: "Navy home",
+  hideaway: "Pirate home",
+  portRoyal: "Navy home",
   gaol: "Jail",
   source: "Source",
   market: "Market",
@@ -80,18 +80,18 @@ export const ROLE_LABEL: Record<Role, string> = {
 
 /** Each island's exits: destination id → the suits that sail that lane from here. */
 export const EXITS: Record<string, Record<string, readonly Suit[]>> = {
-  rum: { shoals: ["circle"], haven: ["triangle", "square"] },
+  rum: { shoals: ["circle"], hideaway: ["triangle", "square"] },
   shoals: { gull: ["triangle"], rum: ["square"], gaol: ["circle"] },
-  haven: { rum: ["circle"], shoals: ["square"], silk: ["triangle"] },
+  hideaway: { rum: ["circle"], shoals: ["square"], silk: ["triangle"] },
   gull: { bazaar: ["circle", "square"], gaol: ["triangle"] },
-  bazaar: { fort: ["triangle"], gull: ["square", "circle"] },
-  fort: { bazaar: ["square"], spice: ["circle"], gaol: ["triangle"] },
-  silk: { haven: ["square"], wharf: ["circle"], reef: ["triangle"] },
+  bazaar: { portRoyal: ["triangle"], gull: ["square", "circle"] },
+  portRoyal: { bazaar: ["square"], spice: ["circle"], gaol: ["triangle"] },
+  silk: { hideaway: ["square"], wharf: ["circle"], reef: ["triangle"] },
   reef: { silk: ["circle"], exchange: ["square"], shoals: ["triangle"] },
   wharf: { reef: ["triangle", "square"], silk: ["circle"] },
   gaol: { reef: ["square"], exchange: ["circle"], gull: ["triangle"] },
   exchange: { spice: ["triangle"], reef: ["circle"], gaol: ["square"] },
-  spice: { fort: ["square"], exchange: ["circle", "triangle"] }
+  spice: { portRoyal: ["square"], exchange: ["circle", "triangle"] }
 }
 
 const ISLAND_BY_ID = new Map(ISLANDS.map((i) => [i.id, i]))
