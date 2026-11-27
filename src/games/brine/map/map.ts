@@ -1,4 +1,4 @@
-import { type Suit, SUITS } from "~/games/smugglers/suits"
+import { type Suit, SUITS } from "~/games/brine/suits"
 import { SHEETS } from "~/shared/print/boards/sheets"
 
 /**
@@ -80,18 +80,18 @@ export const ROLE_LABEL: Record<Role, string> = {
 
 /** Each island's exits: destination id → the suits that sail that lane from here. */
 export const EXITS: Record<string, Record<string, readonly Suit[]>> = {
-  rum: { shoals: ["circle"], hideaway: ["triangle", "square"] },
-  shoals: { gull: ["triangle"], rum: ["square"], gaol: ["circle"] },
-  hideaway: { rum: ["circle"], shoals: ["square"], silk: ["triangle"] },
-  gull: { bazaar: ["circle", "square"], gaol: ["triangle"] },
-  bazaar: { portRoyal: ["triangle"], gull: ["square", "circle"] },
-  portRoyal: { bazaar: ["square"], spice: ["circle"], gaol: ["triangle"] },
-  silk: { hideaway: ["square"], wharf: ["circle"], reef: ["triangle"] },
-  reef: { silk: ["circle"], exchange: ["square"], shoals: ["triangle"] },
-  wharf: { reef: ["triangle", "square"], silk: ["circle"] },
-  gaol: { reef: ["square"], exchange: ["circle"], gull: ["triangle"] },
-  exchange: { spice: ["triangle"], reef: ["circle"], gaol: ["square"] },
-  spice: { portRoyal: ["square"], exchange: ["circle", "triangle"] }
+  rum: { shoals: ["N", "W"], hideaway: ["E", "S"] },
+  shoals: { gull: ["E"], rum: ["S", "W"], gaol: ["N"] },
+  hideaway: { rum: ["N"], shoals: ["S"], silk: ["E", "W"] },
+  gull: { bazaar: ["N", "S"], gaol: ["E", "W"] },
+  bazaar: { portRoyal: ["E", "W"], gull: ["N", "S"] },
+  portRoyal: { bazaar: ["S", "W"], spice: ["N"], gaol: ["E"] },
+  silk: { hideaway: ["S"], wharf: ["N", "W"], reef: ["E"] },
+  reef: { silk: ["N"], exchange: ["S"], shoals: ["E", "W"] },
+  wharf: { reef: ["E", "S"], silk: ["N", "W"] },
+  gaol: { reef: ["S", "W"], exchange: ["N"], gull: ["E"] },
+  exchange: { spice: ["E"], reef: ["N", "W"], gaol: ["S"] },
+  spice: { portRoyal: ["S", "W"], exchange: ["N", "E"] }
 }
 
 const ISLAND_BY_ID = new Map(ISLANDS.map((i) => [i.id, i]))

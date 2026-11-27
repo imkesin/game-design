@@ -1,9 +1,9 @@
 import { type CSSProperties, useState } from "react"
-import { FACES } from "~/games/smugglers/cards/decks"
-import { CardFace } from "~/games/smugglers/components/CardFace"
-import { MapArt } from "~/games/smugglers/components/MapArt"
-import { DEFAULT_LANE_STYLE, type LaneStyle } from "~/games/smugglers/map/laneStyle"
-import { SHEET } from "~/games/smugglers/map/map"
+import { FACES } from "~/games/brine/cards/decks"
+import { CardFace } from "~/games/brine/components/CardFace"
+import { MapArt } from "~/games/brine/components/MapArt"
+import { DEFAULT_LANE_STYLE, type LaneStyle } from "~/games/brine/map/laneStyle"
+import { SHEET } from "~/games/brine/map/map"
 import { css } from "~/generated/styled-system/css"
 
 const page = css({
@@ -55,8 +55,8 @@ export function PreviewPage() {
   return (
     <div className={page}>
       <nav className={links}>
-        <a className={link} href="/smugglers/print/map">Print map (4 sheets)</a>
-        <a className={link} href="/smugglers/print/cards">Print cards</a>
+        <a className={link} href="/brine/print/map">Print map (4 sheets)</a>
+        <a className={link} href="/brine/print/cards">Print cards</a>
         <label className={toggle}>
           <input type="checkbox" checked={guides} onChange={(e) => setGuides(e.target.checked)} />
           Folds, field + ports

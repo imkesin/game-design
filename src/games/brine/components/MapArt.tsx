@@ -1,6 +1,6 @@
-import { COLOR } from "~/games/smugglers/colors"
-import { SuitShape } from "~/games/smugglers/components/SuitShape"
-import { DEFAULT_LANE_STYLE, type LaneStyle } from "~/games/smugglers/map/laneStyle"
+import { COLOR } from "~/games/brine/colors"
+import { SuitShape } from "~/games/brine/components/SuitShape"
+import { DEFAULT_LANE_STYLE, type LaneStyle } from "~/games/brine/map/laneStyle"
 import {
   FIELD,
   FIELD_AIR,
@@ -13,9 +13,8 @@ import {
   LANES,
   ROLE_LABEL,
   SHEET
-} from "~/games/smugglers/map/map"
-import { COMPASS, type Compass, compassVec, portsOf } from "~/games/smugglers/map/ports"
-import { reach } from "~/games/smugglers/suitGeometry"
+} from "~/games/brine/map/map"
+import { COMPASS, type Compass, compassVec, portsOf } from "~/games/brine/map/ports"
 
 /**
  * The whole board in sheet mm (0,0 = trim top-left), for any `<svg>` viewBox to frame.
@@ -24,7 +23,7 @@ import { reach } from "~/games/smugglers/suitGeometry"
  * leaving and arriving square to the rim with handles a fixed share of the span, like Fiber's links.
  * It starts at a tail chevron and ends at a head chevron, with clear water between both and the rim.
  * Lanes arriving at the same port merge just outside it into one stub with one head. Each suit that
- * takes a lane sits on it upright and solid, as on the cards, in a paper halo, near the lane's start.
+ * takes a lane sits on it as its chip, as on the cards, in a paper halo, near the lane's start.
  */
 
 const LANE = {
@@ -41,11 +40,9 @@ const CHEVRON_DEPTH = CHEVRON.arm * Math.cos(CHEVRON.halfAngle)
 const MERGE = 7
 
 /**
- * A suit badge on a lane: the solid, upright shape (as on the cards) inside a paper halo that breaks
- * the lane around it. `r` is SuitShape's size (a circle's radius). A pair is spaced by its shapes'
- * actual edges along the lane, `gap` mm of paper between them whatever the shapes or the lane's angle,
- * less than two halos so they merge (no line shows between). `reach` bounds a shape plus halo from its
- * centre.
+ * A suit badge on a lane: the suit's chip (as on the cards) inside a paper halo that breaks the lane
+ * around it. `r` is the chip's radius. A pair sits `gap` mm of paper apart, less than two halos so they
+ * merge (no line shows between). `reach` bounds a chip plus halo from its centre.
  */
 const BADGE = { r: 3, halo: 1.2, gap: 1.8, reach: 5.6 }
 
@@ -151,26 +148,11 @@ const TAIL_TIP = CHEVRON.endInset + CHEVRON_DEPTH
  */
 function badgePlacement(lane: Lane, gap: number) {
   const { total, at } = sampleCurve(lane, gap)
-  // Offsets along the lane from the run's centre: each shape a fixed paper gap past the last one's edge,
-  // measured along the lane's direction where the run sits (a short run is all but straight).
-  const offsets = (centre: number) => {
-    const dir = at(centre).tangent
-    const back = neg(dir)
-    const s: number[] = [0]
-    for (let i = 1; i < lane.suits.length; i++) {
-      s.push(s[i - 1]! + reach(lane.suits[i - 1]!, BADGE.r, dir) + BADGE.gap + reach(lane.suits[i]!, BADGE.r, back))
-    }
-    const mid = (s[0]! + s[s.length - 1]!) / 2
-    return s.map((x) => x - mid)
-  }
-  const run = (centre: number) => {
-    const off = offsets(centre)
-    return lane.suits.map((suit, i) => {
-      const s = centre + off[i]!
-      return { suit, s, ...at(s) }
-    })
-  }
-  const halfRun = Math.max(...offsets(total * BADGE_AT).map(Math.abs)) + BADGE.reach + BADGE_END_CLEAR
+  // Offsets along the lane from the run's centre: chips a fixed paper gap apart, edge to edge.
+  const step = 2 * BADGE.r + BADGE.gap
+  const offsets = lane.suits.map((_, i) => (i - (lane.suits.length - 1) / 2) * step)
+  const run = (centre: number) => lane.suits.map((suit, i) => ({ suit, s: centre + offsets[i]!, ...at(centre + offsets[i]!) }))
+  const halfRun = Math.max(...offsets.map(Math.abs)) + BADGE.reach + BADGE_END_CLEAR
   const lo = TAIL_TIP + halfRun
   const hi = total - halfRun
   // Too short to keep clear of both ends: centre it.
@@ -294,7 +276,7 @@ const BRIDGE_STEP = 0.5
 
 function LaneBadges({ lane, gap, guides }: { lane: Lane; gap: number; guides: boolean }) {
   const { badges, onFold } = badgePlacement(lane, gap)
-  // Halos only pad each shape, so beside a triangle's narrow tip, or where the lane curves, the line
+  // Halos only pad each chip, so where the lane curves the line
   // could peek between two badges. The bridge erases the lane along the curve itself from the first
   // badge to the last, so a run reads as one unit at any spacing or angle.
   const { at } = sampleCurve(lane, gap)
@@ -313,16 +295,7 @@ function LaneBadges({ lane, gap, guides }: { lane: Lane; gap: number; guides: bo
         /* Every halo before any shape, so neither halo clips its neighbour's shape. */
       }
       {badges.map(({ suit, point }) => (
-        <SuitShape
-          key={`halo-${suit}`}
-          suit={suit}
-          cx={point.x}
-          cy={point.y}
-          r={BADGE.r}
-          fill={COLOR.paper}
-          stroke={COLOR.paper}
-          strokeWidth={BADGE.halo * 2}
-        />
+<SuitShape key={`halo-${suit}`} suit={suit} cx={point.x} cy={point.y} r={BADGE.r} halo={BADGE.halo} />
       ))}
       {badges.map(({ suit, point }) => <SuitShape key={suit} suit={suit} cx={point.x} cy={point.y} r={BADGE.r} />)}
       {guides && onFold &&

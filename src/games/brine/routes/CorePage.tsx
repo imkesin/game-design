@@ -1,5 +1,5 @@
-import { COLOR } from "~/games/smugglers/colors"
-import { CONTESTED_WITHIN, type Core, type CoreNode, CORES, sails } from "~/games/smugglers/core/cores"
+import { COLOR } from "~/games/brine/colors"
+import { CONTESTED_WITHIN, type Core, type CoreNode, CORES, sails } from "~/games/brine/core/cores"
 import { css } from "~/generated/styled-system/css"
 
 /**

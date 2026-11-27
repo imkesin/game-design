@@ -1,8 +1,8 @@
-import { Anchor, Eye } from "lucide-react"
+import { Anchor, Eye, Skull } from "lucide-react"
 import type { ReactNode } from "react"
-import type { Card } from "~/games/smugglers/cards/decks"
-import { COLOR } from "~/games/smugglers/colors"
-import { SuitShape } from "~/games/smugglers/components/SuitShape"
+import type { Card } from "~/games/brine/cards/decks"
+import { COLOR } from "~/games/brine/colors"
+import { SuitShape } from "~/games/brine/components/SuitShape"
 import { css } from "~/generated/styled-system/css"
 
 /**
@@ -61,14 +61,14 @@ const sub = css({
 function Mark({ card, color }: { card: Card; color: string }) {
   switch (card.kind) {
     case "suit":
-    case "grey":
       return (
         <svg viewBox="0 0 20 20" width="100%" height="100%">
-          {card.kind === "suit"
-            ? <SuitShape suit={card.suit} cx={10} cy={10} r={6.3} />
-            : <SuitShape suit="grey" cx={10} cy={10} r={7.5} fill={COLOR.paper} strokeWidth={1} />}
+          <SuitShape suit={card.suit} cx={10} cy={10} r={9} />
         </svg>
       )
+    // Placeholder skull until the real SVG lands.
+    case "miss":
+      return <Skull width="100%" height="100%" color={color} strokeWidth={1.6} />
     case "anchor":
       return <Anchor width="100%" height="100%" color={color} strokeWidth={1.6} />
     case "intercept":
@@ -79,8 +79,9 @@ function Mark({ card, color }: { card: Card; color: string }) {
 function look(card: Card): { background: string; color: string; title?: string; sub?: string } {
   switch (card.kind) {
     case "suit":
-    case "grey":
       return { background: COLOR.paper, color: COLOR.ink }
+    case "miss":
+      return { background: COLOR.paper, color: COLOR.ink, title: "Miss" }
     case "anchor":
       return { background: COLOR.paper, color: COLOR.ink, title: "Anchor" }
     case "intercept":

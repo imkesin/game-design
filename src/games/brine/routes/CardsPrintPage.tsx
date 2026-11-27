@@ -1,5 +1,5 @@
-import { PRINT_RUN } from "~/games/smugglers/cards/decks"
-import { CardFace } from "~/games/smugglers/components/CardFace"
+import { PRINT_RUN } from "~/games/brine/cards/decks"
+import { CardFace } from "~/games/brine/components/CardFace"
 import { CardSheetPage } from "~/shared/print/CardSheetPage"
 
 /** v0 print run: two smuggler starter decks, then the Navy deck. */

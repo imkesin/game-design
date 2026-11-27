@@ -1,4 +1,4 @@
-# <TITLE> (working slug: `smugglers`)
+# Brine (working title)
 
 - **Status:** seed (2026-11-23). Interview in progress; nothing numbered, mapped or playtested.
   2026-11-24: map visuals parked as good enough; now rebuilding from the smugglers' economic loop
@@ -38,30 +38,28 @@ out. Rules that make being together good in one place and costly in another driv
 
 #### 1. Acquire
 
-- Four goods, lowest to highest value. Scarcer goods are worth more.
+- Three goods, lowest to highest value. Scarcer goods are worth more. (Pearls dropped 2026-11-25.)
 
-  | Good       | Sources                        | Stock (finite) |
-  | ---------- | ------------------------------ | -------------- |
-  | **Sugar**  | 2                              | large          |
-  | **Rum**    | 1                              | medium         |
-  | **Spices** | 1                              | small          |
-  | **Pearls** | 1, remote (few lanes, far out) | special, below |
+  | Good       | Sources | Stock (finite) |
+  | ---------- | ------- | -------------- |
+  | **Sugar**  | 1       | large          |
+  | **Rum**    | 1       | medium         |
+  | **Spices** | 1       | small          |
 
 - **Stock:** each source holds a finite pool of cubes. Loading takes from it, and a crowd empties
   it.
-- **Loading** (Sugar, Rum, Spices): the first good is free (no cold-start problem). Each extra good
+- **Loading:** the first good is free (no cold-start problem). Each extra good
   costs **1 + one per other smuggler already on the island** gold: spend money for action
   efficiency, and a crowd drains a source expensively.
   - Alone: free, 1, 1, … With one ally there: free, 2, 2, …
-- **Pearls:** **1 pearl, only for the first smuggler to arrive** at the Pearl island that round.
-  Later arrivals get nothing, and a smuggler who stays there (Anchor) gets nothing. An escort gains
-  nothing personally: guarding a pearl run is a costly favor to the team, and the remote island is a
-  natural Navy ambush.
 - _Open:_ stock sizes and refill rule (per round? when emptied? never?); hold size (suggest 3);
-  starting prices per good. The map needs 5 sources (v0 has 3).
+  starting prices per good.
 
 #### 2. Sell
 
+- **Global market board (2026-11-25):** one price track per good, shared by every island with a
+  market symbol ⚓ (sell OR that island's other action). Many outlets, so the Navy can't blockade
+  the only source of gold. _Superseded below:_ per-market prices.
 - Each market has a price per good that **drops with every sale and does not recover** (except
   through special effects), down to a **minimum** value. Selling the same good in the same place
   wears it out, so smugglers are pushed to other markets for their demand.
@@ -97,16 +95,16 @@ TBD. Lead from the aspiration: revenue from controlled trade pays for the fleet.
 ### Messages (the unreliable channel)
 
 - Each turn, the **active smuggler** sends a **message packet** to another smuggler.
-- A packet holds **1+ cards**. The ideal shape is 0+ cards of **one color** plus 0+ **grey** cards.
-- **Packet cards are fuel.** The receiver adds the packet to their hand, so sending Pink also hands
-  over the means to sail Pink. The sender gives up mobility to talk.
+- A packet holds **1+ cards**. The ideal shape is 0+ cards of **one suit** plus 0+ **Misses**.
+- **Packet cards are fuel.** The receiver adds the packet to their hand, so sending N also hands
+  over the means to sail N. The sender gives up mobility to talk.
 - **Loss (random):** one card is removed from the packet and leaves the game. A bigger packet makes
   it more likely the message gets through.
 - **Interception (Navy choice):** the Navy has its own deck with **instant** Intercept cards, played
   after the sender finalizes a packet.
   - The Navy looks at 1 card from the packet.
-  - **Grey:** must put it back (the intercept failed).
-  - **Colored:** the Navy **may replace** it, forging the message. So the receiver can never fully
+  - **Miss:** must put it back (the intercept failed).
+  - **Suit:** the Navy **may replace** it, forging the message. So the receiver can never fully
     trust a packet.
 
 ### Table talk
@@ -114,7 +112,7 @@ TBD. Lead from the aspiration: revenue from controlled trade pays for the fleet.
 Open talk, hidden hands (like _Not Alone_). Smugglers may talk freely, but **all talk happens in
 front of the Navy**. Packets are the only private channel, and they are lossy and forgeable.
 
-- **Acks are bluffable.** Only the receiver knows whether a grey or a colored card made it across,
+- **Acks are bluffable.** Only the receiver knows whether a Miss or a suit card made it across,
   so "I didn't get it" may be a lie aimed at the Navy.
 - **Risk (watch in playtest):** private codes ("same as my favorite fruit") could make packets
   redundant. Consider a soft rule against them if it happens.
@@ -129,8 +127,8 @@ With 2 smugglers, sender and receiver alternate, so an ack can land next round a
 ### Royal Navy
 
 - **One flagship.** Moving several ships is too much cognitive load.
-- **Same suits.** The Navy deck uses the same path colors, so it sails the same graph and can forge
-  a packet by swapping in a real colored card. Plus Navy specials, e.g. instant Intercept.
+- **Same suits.** The Navy deck uses the same four suits, so it sails the same graph and can forge
+  a packet by swapping in a real suit card. Plus Navy specials, e.g. instant Intercept.
 - Sits in the **rotating order** like everyone else: some rounds it moves first (a wall), some last
   (it pounces).
 - Unique actions instead of more ships, e.g. **reinforce a port** with soldiers so smugglers who go
@@ -138,9 +136,12 @@ With 2 smugglers, sender and receiver alternate, so an ack can land next round a
 
 ### Sailing (a state machine over islands)
 
-- Islands form a graph. Each path out of an island is keyed to **one or more colors**.
-  - e.g. West = Pink **or** Yellow; East = Green.
-- **Color = intent.** A packet of Pink means "next round I play Pink". The receiver reads the map to
+- Islands form a graph. Each lane out of an island is keyed to **one or more suits**.
+  - e.g. one lane = N **or** W; another = E **or** S.
+- **Suits are winds (2026-11-27):** N, E, S, W. Theme only: riding the northern wind. A lane's
+  letters say nothing about which way it points on the board (geometric letters were tried and
+  dropped the same day: edge islands can't have every direction).
+- **Suit = intent.** A packet of N means "next round I play N". The receiver reads the map to
   work out where that lands the sender.
 - **Simultaneous selection:** every player plays one card face-down to choose where they sail.
 - **Sequential reveal:** cards are revealed one at a time in **rotating first-player order**; each
@@ -153,7 +154,8 @@ With 2 smugglers, sender and receiver alternate, so an ack can land next round a
 ### Hand management (Concordia-style)
 
 - Played sail cards go to your **played pile**, face-up.
-- **Anchor** card: stay put and return your whole played pile to hand. Anchoring is **not an
+- **Anchor** card: a special card, not a suit and not a Miss. Stay put and scoop your whole played
+  pile back to hand. Anchoring is **not an
   arrival**, so it does **not** trigger the island's action (no loading, selling or pearls). Island
   actions happen only when you sail in.
 - Packet cards are a **transfer**: they leave your hand for good and join the receiver's. Lost or
@@ -171,10 +173,10 @@ With 2 smugglers, sender and receiver alternate, so an ack can land next round a
   soldiers). Exact values and tie rules are TBD; the Navy should beat any lone smuggler.
 - **Smugglers win a fight:** the Navy is **driven off** (the flagship retreats to its home port and
   loses its action).
-- **Capture** (Navy catches a lone smuggler): lose your cargo and hand, then respawn at the home
-  **Pirate Island**. No elimination, no turns without moving.
-- **Jail island:** holds powerful pirates (added after encounters). Smugglers sail there to break
-  them out and recruit them to their crew. Players are never jailed.
+- **Capture** (Navy catches a lone smuggler): lose your cargo and hand, your **crew goes to the
+  Gaol** in Port Royal, then respawn at Hideaway. No elimination, no turns without moving.
+- **Gaol** (inside Port Royal): smugglers sail into the Navy's home to break jailed crew out. Players
+  are never jailed.
 
 ## Winning
 
@@ -188,7 +190,7 @@ With 2 smugglers, sender and receiver alternate, so an ack can land next round a
 
 ## First prototype (v0 layout)
 
-Routes: `/smugglers` (preview), `/smugglers/print/map` (4 Letter sheets), `/smugglers/print/cards`.
+Routes: `/brine` (preview), `/brine/print/map` (4 Letter sheets), `/brine/print/cards`.
 
 - **Board:** TGC 20×20in quad-fold. Each 10in panel uses only its 7.5×7.5in square anchored to the
   folds, so the map is one 15×15in field. Nothing leaves the field (checked on the preview), so a
@@ -202,7 +204,8 @@ Routes: `/smugglers` (preview), `/smugglers/print/map` (4 Letter sheets), `/smug
   square to their port. Exits own their port; arrivals may share one and merge just outside it into
   one stub and head. Ports are auto-assigned (two-way pairs keep to starboard at both ends so they
   never cross); `PINS` overrides any end by hand.
-- **Lane badges:** each suit that takes a lane sits on it as the solid, upright shape (same as on
+- **Lane badges** (2026-11-27: suits are now letter chips, a solid disc with N/E/S/W knocked out;
+  the shape notes below are history): each suit that takes a lane sits on it as the solid, upright shape (same as on
   the cards) in a white halo that breaks the line around it. Direction comes from the chevrons
   alone; rotated shapes read as jitter (tried and dropped 2026-11-23). Circle, square and triangle
   are matched by height (square a touch shorter, triangle a touch taller), as on ski trail maps.
@@ -210,18 +213,17 @@ Routes: `/smugglers` (preview), `/smugglers/print/map` (4 Letter sheets), `/smug
   exit choices), sliding toward the start to stay off the fold bands. Pairs are spaced edge to edge.
 - **Invariants** (checked in `map/map.ts`): every island's exits cover each suit exactly once; every
   island can reach every other.
-- **Black and white first.** Suits are shapes: circle ●, triangle ▲, square ■; grey is an outlined
-  bar ▭. Color, if it comes later, layers on top of the shapes and never replaces them. (The
-  interview's Pink/Yellow/Green examples map to circle/triangle/square.)
-- **Anonymous faces:** suit, grey and Anchor cards are identical in every deck, so forged cards
+- **Black and white first.** Suits are letter chips N, E, S, W; a Miss is a skull (placeholder icon
+  until the real SVG). Color, if it comes later, layers on top and never replaces them.
+- **Anonymous faces:** suit, Miss and Anchor cards are identical in every deck, so forged cards
   can't be detected.
-- **Decks:** smuggler starter = 2 of each suit + 2 grey + 1 Anchor (9). Navy = 3 of each suit + 1
-  Anchor + 2 Intercept (12). Print run: 2 smugglers + Navy = 30 cards.
+- **Decks:** smuggler starter = 2 of each suit + 2 Miss + 1 Anchor (11). Navy = 3 of each suit + 1
+  Anchor + 2 Intercept (15). Print run: 2 smugglers + Navy = 37 cards.
 - Pawns and contraband: any cubes or meeples.
 
 ## Map generator (v0 built, 2026-11-25)
 
-`npm run smugglers:gen` → `gen/maps.json` → view at `/smugglers/gen`. Constraints live in
+`npm run brine:gen` → `gen/maps.json` → view at `/brine/gen`. Constraints live in
 `gen/constraints.ts` (rules must be 0, wishes rank). Findings:
 
 - The A–E constraints already solve at 7 islands with no fillers; 14 islands is the preferred size.
@@ -237,30 +239,44 @@ Routes: `/smugglers` (preview), `/smugglers/print/map` (4 Letter sheets), `/smug
 Search for maps instead of hand-placing them. Island count and positions are free; the search scans
 island counts to find roughly how few islands the wanted properties need.
 
-- **Terms:** a **lane** is one-way (A→B) and carries 1–3 suits; a **shared lane** carries 2+; a
+- **Terms:** a **lane** is one-way (A→B) and carries 1–3 suits (of 4); a **shared lane** carries 2+; a
   **two-way pair** is A→B plus B→A; a **corridor** is any island pair joined by lanes.
 - **Two-way pairs** are drawn as two parallel lines (as in v0), but count as one corridor for
   crossings.
-- **Drawability:** corridors = 3n − suits merged into shared lanes − two-way pairs. A readable map
+- **Drawability:** corridors = 4n − suits merged into shared lanes − two-way pairs. A readable map
   needs roughly 1.5n–2n corridors, so shared lanes and two-way pairs are load-bearing.
 - **Crossings** are allowed but rare (start at ≤10% of corridors); survivors become deliberate
   currents. Corridors default to natural neighbors (Delaunay), with long ones penalized.
 - **Pipeline:** search graph + rough positions (annealing) → rank → polish the winners with the
   existing layout relaxation, keeping each island's lane order.
 
+### Generator backlog (2026-11-25)
+
+1. **Pin favorite maps.** A seed only reproduces a map under the same constraints; every rule change
+   reshuffles results. Add a "save this map" step before relying on any one.
+2. **Fillers become actions.** 7 of 14 islands are blank. As island actions get defined (Shipyard,
+   Gaol, Pearl, …), give them roles, and likely their own rules (e.g. Pearl as a remote dead end).
+3. **Suits.** With 2 exits and 4 suits, a 2-exit island's lanes carry two suits each. Assign suits
+   as a separate, smaller search once the map structure settles.
+4. **Print bridge.** Positions are rough sketches; the printable board (`map/`) still draws from the
+   hand-made `map/map.ts`. A chosen map must be converted into that format.
+5. **Readable ranking.** 8+ weighted wishes pull against each other. If the ranking stops matching
+   the eye, show a per-wish breakdown on each card.
+
 ## Open questions
 
-- Title.
 - Combat numbers: base strengths, tie rule, how each side upgrades.
 - What does the Jail pirate give as crew (strength? an ability? a card)?
 - Island actions: full list (source, market, supply, Jail, Pirate Island, Navy home port).
 - Clock: length, and how far each capture advances it.
-- Packet limits: max size? Is a mixed-color packet legal (as a decoy)?
+- Packet limits: max size? Is a mixed-suit packet legal (as a decoy)?
 - Order of loss vs. intercept within a packet. Does the Navy keep the card it replaces?
 - Navy specials beyond Intercept and Reinforce Port.
-- **Grey in the sail phase:** is it unplayable (dead weight in hand), "hold position" without
+- **Miss in the sail phase:** is it unplayable (dead weight in hand), "hold position" without
   retrieving, or something else?
-- Can the Navy hold grey cards, so it can **suppress** a message by swapping one in instead of
+- **Misses as the clock:** Misses exist to drive the message flow; they may also count down to the
+  game's end (e.g. each Miss lost or intercepted advances the clock?).
+- Can the Navy hold Misses, so it can **suppress** a message by swapping one in instead of
   forging?
 - Island actions for plain islets (supply/draw?), and market stock (which cards are for sale).
 - Navy Anchor: same rule as smugglers?

@@ -1,12 +1,12 @@
-import { type Suit, SUITS } from "~/games/smugglers/suits"
+import { type Suit, SUITS } from "~/games/brine/suits"
 
 /**
- * Suit, grey and Anchor faces are identical across every deck with no owner mark, so a card the
- * Navy forges into a packet cannot be told apart from a genuine one.
+ * Suit, Miss and Anchor faces are identical across every deck with no owner mark, so a card the Navy
+ * forges into a packet cannot be told apart from a genuine one.
  */
 export type Card =
   | { kind: "suit"; suit: Suit }
-  | { kind: "grey" }
+  | { kind: "miss" }
   | { kind: "anchor" }
   | { kind: "intercept" }
 
@@ -14,7 +14,7 @@ const times = (n: number, card: Card): Card[] => Array.from({ length: n }, () =>
 
 export const SMUGGLER_STARTER: readonly Card[] = [
   ...SUITS.flatMap((suit) => times(2, { kind: "suit", suit })),
-  ...times(2, { kind: "grey" }),
+  ...times(2, { kind: "miss" }),
   { kind: "anchor" }
 ]
 
@@ -30,7 +30,7 @@ export const PRINT_RUN: readonly Card[] = [...SMUGGLER_STARTER, ...SMUGGLER_STAR
 /** One of each distinct face, for preview. */
 export const FACES: readonly Card[] = [
   ...SUITS.map((suit) => ({ kind: "suit", suit }) as const),
-  { kind: "grey" },
+  { kind: "miss" },
   { kind: "anchor" },
   { kind: "intercept" }
 ]

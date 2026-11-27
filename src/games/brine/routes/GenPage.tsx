@@ -1,10 +1,10 @@
-import { COLOR } from "~/games/smugglers/colors"
-import { CONSTRAINTS } from "~/games/smugglers/gen/constraints"
-import type { GeneratedMap, GeneratorOutput, Role } from "~/games/smugglers/gen/graph"
-import data from "~/games/smugglers/gen/maps.json"
+import { COLOR } from "~/games/brine/colors"
+import { CONSTRAINTS } from "~/games/brine/gen/constraints"
+import type { GeneratedMap, GeneratorOutput, Role } from "~/games/brine/gen/graph"
+import data from "~/games/brine/gen/maps.json"
 import { css } from "~/generated/styled-system/css"
 
-/** Generated maps by island count (`npm run smugglers:gen`). Topology and rough placement only: no suits yet. */
+/** Generated maps by island count (`npm run brine:gen`). Topology and rough placement only: no suits yet. */
 
 const OUT = data as unknown as GeneratorOutput
 

@@ -7,7 +7,7 @@ import { meepleSyrup } from "./meeple-syrup"
 import { regolith } from "./regolith"
 import { relativism } from "./relativism"
 import { revival } from "./revival"
-import { smugglers } from "./smugglers"
+import { brine } from "./brine"
 import { tigersPath } from "./tigers-path"
 
 /** Registry of all games. Add a game module here to mount it at `/<id>/…`. */
@@ -21,5 +21,5 @@ export const games: Record<string, Game> = {
   [fated.id]: fated,
   [revival.id]: revival,
   [fiber.id]: fiber,
-  [smugglers.id]: smugglers
+  [brine.id]: brine
 }

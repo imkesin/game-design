@@ -6,8 +6,8 @@ import { exportMap, type GeneratedMap, type GeneratorOutput, type SizeResult } f
 import { anneal } from "./search.ts"
 
 /**
- * Searches maps for each island count and writes the best into `maps.json` for `/smugglers/gen`:
- * `npm run smugglers:gen -- [--min 7] [--max 14] [--restarts 12] [--iterations 200000] [--keep 4] [--seed 1]`.
+ * Searches maps for each island count and writes the best into `maps.json` for `/brine/gen`:
+ * `npm run brine:gen -- [--min 7] [--max 14] [--restarts 12] [--iterations 200000] [--keep 4] [--seed 1]`.
  * Solve rate per island count (printed) is the rough "how few islands does this need" signal.
  */
 

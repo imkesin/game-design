@@ -1,10 +1,10 @@
 /**
- * Every grey in Smugglers, named by role and taken from Fiber's palette (`fiber/colors.ts`): no true
+ * Every grey in Brine, named by role and taken from Fiber's palette (`fiber/colors.ts`): no true
  * black anywhere, it reads too harsh. Black and white first; color layers on later.
  */
 export const COLOR = {
   paper: "#ffffff",
-  /** Fiber's cable grey: suit shapes (cards and lanes), island names and rims. */
+  /** Fiber's cable grey: suit chips (cards and lanes), island names and rims. */
   ink: "#4d4d4d",
   /** Fiber's board grey: lanes and arrowheads. Lighter than cable: lanes are wide and many. */
   lane: "#737373",

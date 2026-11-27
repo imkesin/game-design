@@ -4,12 +4,12 @@ import { CorePage } from "./routes/CorePage"
 import { GenPage } from "./routes/GenPage"
 import { MapPrintPage } from "./routes/MapPrintPage"
 import { PreviewPage } from "./routes/PreviewPage"
-import { SMUGGLERS_THEME_ID } from "./theme"
+import { BRINE_THEME_ID } from "./theme"
 
 /** Many-vs-one Two Generals game. `/` previews map + card faces; `/print/map` is 4 Letter sheets (one quadrant each), `/print/cards` the card sheets. */
-export const smugglers: Game = {
-  id: SMUGGLERS_THEME_ID,
-  name: "Smugglers",
+export const brine: Game = {
+  id: BRINE_THEME_ID,
+  name: "Brine",
   routes: {
     "/": PreviewPage,
     "/core": CorePage,
