@@ -80,7 +80,7 @@ export class Ctx {
     return d
   }
 
-  private bfs(start: number, reverse: boolean): Int32Array {
+  private bfs(start: number, reverse: boolean, avoid: readonly number[] = []): Int32Array {
     const { n } = this
     const adj = this.s.adj
     const dist = new Int32Array(n).fill(-1)
@@ -90,7 +90,7 @@ export class Ctx {
       const a = queue[head]!
       for (let b = 0; b < n; b++) {
         const lane = reverse ? adj[b * n + a] : adj[a * n + b]
-        if (lane && dist[b] === -1) {
+        if (lane && dist[b] === -1 && !avoid.includes(b)) {
           dist[b] = dist[a]! + 1
           queue.push(b)
         }
@@ -99,14 +99,24 @@ export class Ctx {
     return dist
   }
 
+  /** Shortest resource → `market` → same resource loop (-1: none), never entering `avoid`. */
+  loopVia(resource: number, market: number, avoid: readonly number[] = []): number {
+    if (avoid.length === 0) {
+      const there = this.from(resource)[market]!
+      const back = this.to(resource)[market]!
+      return there < 0 || back < 0 ? -1 : there + back
+    }
+    const there = this.bfs(resource, false, avoid)[market]!
+    const back = this.bfs(resource, true, avoid)[market]!
+    return there < 0 || back < 0 ? -1 : there + back
+  }
+
   /** Shortest resource → nearest market → same resource loop (-1: none). */
   loop(resource: number): number {
     let best = -1
     for (const m of this.of("market")) {
-      const there = this.from(resource)[m]!
-      const back = this.to(resource)[m]!
-      if (there < 0 || back < 0) continue
-      if (best < 0 || there + back < best) best = there + back
+      const loop = this.loopVia(resource, m)
+      if (loop >= 0 && (best < 0 || loop < best)) best = loop
     }
     return best
   }
@@ -225,6 +235,8 @@ export interface GeneratedMap {
     hideawayToPortRoyal: number
     portRoyalToHideaway: number
     loops: Record<Resource, number>
+    /** Shortest loop through each market, in market order, never via Hideaway or Port Royal. */
+    marketLoops: Record<Resource, number[]>
     /** Shortest such loop that passes through Hideaway or Port Royal. */
     viaBaseLoops: Record<Resource, number>
     /** Islands reachable within 1, 2, 3 moves from each side's base, never via the other side's base. */
@@ -274,6 +286,11 @@ export function exportMap(s: State, seed: number, score: number): GeneratedMap {
         sugar: ctx.loop(ctx.of("sugar")[0]!),
         rum: ctx.loop(ctx.of("rum")[0]!),
         spice: ctx.loop(ctx.of("spice")[0]!)
+      },
+      marketLoops: {
+        sugar: ctx.of("market").map((m) => ctx.loopVia(ctx.of("sugar")[0]!, m, [hideaway!, portRoyal!])),
+        rum: ctx.of("market").map((m) => ctx.loopVia(ctx.of("rum")[0]!, m, [hideaway!, portRoyal!])),
+        spice: ctx.of("market").map((m) => ctx.loopVia(ctx.of("spice")[0]!, m, [hideaway!, portRoyal!]))
       },
       viaBaseLoops: {
         sugar: ctx.loopViaBase(ctx.of("sugar")[0]!),

@@ -2,7 +2,9 @@ import { type Suit, SUITS } from "~/games/brine/suits"
 import { SHEETS } from "~/shared/print/boards/sheets"
 
 /**
- * The archipelago on the 20×20in quad-fold, 1 SVG unit = 1mm, origin at the trim's top-left.
+ * The archipelago on the 20×20in quad-fold, 1 SVG unit = 1mm, origin at the trim's top-left. Bridged
+ * from generator seed 114000 (`gen/`): its lanes as found, islands nudged off the folds, scaled ×8/7.5 when the field grew, then snapped to whole inches; suits chosen
+ * so following one suit forever cycles through 4–5 islands (never a ping-pong).
  *
  * Lanes are **directed**: each island lists its own exits, and A→B says nothing about B→A. Some lanes
  * are one-way (currents). Invariants, checked below:
@@ -24,11 +26,11 @@ export const SHEET = {
 export const FOLD = { x: SHEET.width / 2, y: SHEET.height / 2 }
 
 /**
- * Each 10in panel holds its map in 7.5×7.5in anchored to the folds: one 15×15in field in the middle.
+ * Each 10in panel holds its map in 8.5×8.5in anchored to the folds: one 17×17in field in the middle.
  * Everything printed stays inside it (checked on the preview), so a home print is 4 Letter sheets, one
  * quadrant each, and the same art still sits on the 20×20in board.
  */
-export const PANEL_FIELD = 7.5 * IN
+export const PANEL_FIELD = 8.5 * IN
 export const FIELD = {
   x: FOLD.x - PANEL_FIELD,
   y: FOLD.y - PANEL_FIELD,
@@ -40,7 +42,7 @@ export const FIELD_AIR = 3
 
 export const ISLAND_R = 22
 
-export type Role = "hideaway" | "portRoyal" | "gaol" | "source" | "market" | "islet"
+export type Role = "hideaway" | "portRoyal" | "source" | "market" | "islet"
 
 export type Island = { id: string; name: string; role: Role; x: number; y: number }
 
@@ -52,27 +54,28 @@ const at = (col: number, row: number) => ({ x: col * IN, y: row * IN })
 
 export const ISLANDS: readonly Island[] = [
   // NW
-  { id: "rum", name: "Rum Cove", role: "source", ...at(5, 4) },
-  { id: "shoals", name: "Shoals", role: "islet", ...at(8, 5) },
-  { id: "hideaway", name: "Hideaway", role: "hideaway", ...at(4, 8) },
+  { id: "bazaar", name: "Bazaar", role: "market", ...at(7, 3) },
+  { id: "sugar", name: "Sugar Cay", role: "source", ...at(4, 5) },
+  { id: "coral", name: "Coral Spit", role: "islet", ...at(8, 6) },
+  { id: "saltmarsh", name: "Saltmarsh", role: "islet", ...at(6, 8) },
   // NE
-  { id: "gull", name: "Gull Rock", role: "islet", ...at(12, 4) },
-  { id: "bazaar", name: "Bazaar", role: "market", ...at(15, 5) },
-  { id: "portRoyal", name: "Port Royal", role: "portRoyal", ...at(15, 8) },
+  { id: "breakers", name: "Breakers", role: "islet", ...at(14, 3) },
+  { id: "spice", name: "Spice Key", role: "source", ...at(14, 6) },
+  { id: "rum", name: "Rum Cove", role: "source", ...at(12, 8) },
+  { id: "portRoyal", name: "Port Royal", role: "portRoyal", ...at(17, 8) },
   // SW
-  { id: "silk", name: "Silk Bay", role: "source", ...at(5, 12) },
-  { id: "reef", name: "Reef", role: "islet", ...at(8, 15) },
-  { id: "wharf", name: "Wharf", role: "market", ...at(5, 16) },
+  { id: "driftwood", name: "Driftwood", role: "islet", ...at(6, 12) },
+  { id: "hideaway", name: "Hideaway", role: "hideaway", ...at(3, 13) },
+  { id: "wharf", name: "Wharf", role: "market", ...at(8, 14) },
   // SE
-  { id: "gaol", name: "Gaol", role: "gaol", ...at(12, 12) },
-  { id: "exchange", name: "Exchange", role: "market", ...at(12, 16) },
-  { id: "spice", name: "Spice Key", role: "source", ...at(16, 15) }
+  { id: "shoals", name: "Shoals", role: "islet", ...at(12, 13) },
+  { id: "gull", name: "Gull Rock", role: "islet", ...at(16, 14) },
+  { id: "reef", name: "Reef", role: "islet", ...at(12, 17) }
 ]
 
 export const ROLE_LABEL: Record<Role, string> = {
   hideaway: "Pirate home",
   portRoyal: "Navy home",
-  gaol: "Jail",
   source: "Source",
   market: "Market",
   islet: ""
@@ -80,18 +83,20 @@ export const ROLE_LABEL: Record<Role, string> = {
 
 /** Each island's exits: destination id → the suits that sail that lane from here. */
 export const EXITS: Record<string, Record<string, readonly Suit[]>> = {
-  rum: { shoals: ["N", "W"], hideaway: ["E", "S"] },
-  shoals: { gull: ["E"], rum: ["S", "W"], gaol: ["N"] },
-  hideaway: { rum: ["N"], shoals: ["S"], silk: ["E", "W"] },
-  gull: { bazaar: ["N", "S"], gaol: ["E", "W"] },
-  bazaar: { portRoyal: ["E", "W"], gull: ["N", "S"] },
-  portRoyal: { bazaar: ["S", "W"], spice: ["N"], gaol: ["E"] },
-  silk: { hideaway: ["S"], wharf: ["N", "W"], reef: ["E"] },
-  reef: { silk: ["N"], exchange: ["S"], shoals: ["E", "W"] },
-  wharf: { reef: ["E", "S"], silk: ["N", "W"] },
-  gaol: { reef: ["S", "W"], exchange: ["N"], gull: ["E"] },
-  exchange: { spice: ["E"], reef: ["N", "W"], gaol: ["S"] },
-  spice: { portRoyal: ["S", "W"], exchange: ["N", "E"] }
+  bazaar: { breakers: ["E"], saltmarsh: ["N"], coral: ["S", "W"] },
+  sugar: { hideaway: ["E"], bazaar: ["N"], saltmarsh: ["S", "W"] },
+  coral: { rum: ["E"], breakers: ["S"], saltmarsh: ["N", "W"] },
+  saltmarsh: { rum: ["E"], wharf: ["S", "W"], driftwood: ["N"] },
+  breakers: { sugar: ["N", "E"], rum: ["S"], bazaar: ["W"] },
+  spice: { portRoyal: ["S"], breakers: ["N", "W"], coral: ["E"] },
+  rum: { shoals: ["E", "S"], saltmarsh: ["W"], coral: ["N"] },
+  portRoyal: { spice: ["N"], shoals: ["W"], breakers: ["E", "S"] },
+  driftwood: { sugar: ["N", "E"], rum: ["W"], wharf: ["S"] },
+  hideaway: { sugar: ["S"], reef: ["E"], driftwood: ["N", "W"] },
+  wharf: { hideaway: ["S"], shoals: ["N", "E"], driftwood: ["W"] },
+  shoals: { spice: ["W"], gull: ["E", "S"], reef: ["N"] },
+  gull: { portRoyal: ["S"], spice: ["N", "W"], reef: ["E"] },
+  reef: { wharf: ["E", "S"], gull: ["N"], shoals: ["W"] }
 }
 
 const ISLAND_BY_ID = new Map(ISLANDS.map((i) => [i.id, i]))

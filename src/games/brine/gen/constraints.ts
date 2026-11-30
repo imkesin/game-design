@@ -1,4 +1,4 @@
-import { Ctx, pointSegmentDistance, type Resource, spacing } from "./graph.ts"
+import { Ctx, pointSegmentDistance, type Resource, RESOURCES, spacing } from "./graph.ts"
 
 /**
  * Every constraint the search scores. `measure` returns 0 when satisfied, larger the further off, so
@@ -17,14 +17,14 @@ export interface Constraint {
 
 const LOOP_LENGTH: Record<Resource, number> = { sugar: 3, rum: 4, spice: 5 }
 const BASE_HOPS = 3
-const EXITS = { min: 2, max: 4 }
+const EXITS = { min: 3, max: 4 }
 const BASE_MIN_EXITS = 3
 const ENTRIES = { min: 2, max: 4 }
 /** Islands each side should reach from its base within 2 and 3 moves (Smugglers never via Port Royal). */
 const REACH = { 2: 8, 3: 11 } as const
 /** Share of corridors that may be two-way pairs: cheaply up to `tolerated`, never beyond `max`. */
-const TWO_WAY = { tolerated: 0.1, max: 1 / 3 }
-const MAX_CROSSING_SHARE = 0.1
+const TWO_WAY = { tolerated: 0.25, max: 1 / 3 }
+const MAX_CROSSING_SHARE = 0.15
 
 /** Hop count with unreachable treated as far off, so the search still has a gradient. */
 const hops = (ctx: Ctx, d: number) => d < 0 ? ctx.n + 1 : d
@@ -79,7 +79,7 @@ function lanesWithin(ctx: Ctx, group: number[]) {
 export const CONSTRAINTS: Constraint[] = [
   {
     id: "A",
-    label: "every island has 2–4 exits",
+    label: `every island has ${EXITS.min}–${EXITS.max} exits`,
     kind: "rule",
     scope: "graph",
     weight: 100,
@@ -216,6 +216,38 @@ export const CONSTRAINTS: Constraint[] = [
         const loop = ctx.loop(ctx.of(resource as Resource)[0]!)
         off += Math.abs((loop < 0 ? 2 * ctx.n : loop) - want)
       }
+      return off
+    }
+  },
+  {
+    id: "E-markets",
+    label:
+      "both markets pull: each is strictly nearest for at least one good, and the other is at most 1 hop further (loops never via Hideaway or Port Royal)",
+    kind: "rule",
+    scope: "graph",
+    weight: 100,
+    measure: (ctx) => {
+      const markets = ctx.of("market")
+      const bases = [...ctx.of("hideaway"), ...ctx.of("portRoyal")]
+      // Per resource, the loop through each market that avoids both bases; unreachable counts as far off.
+      const loops = RESOURCES.map((r) =>
+        markets.map((m) => {
+          const loop = ctx.loopVia(ctx.of(r)[0]!, m, bases)
+          return loop < 0 ? 2 * ctx.n : loop
+        })
+      )
+      let off = 0
+      for (const row of loops) {
+        const best = Math.min(...row)
+        for (const loop of row) off += Math.max(0, loop - best - 1)
+      }
+      // Each market must beat every other outright for some good; off by how far its best chance is.
+      markets.forEach((_, i) => {
+        off += Math.min(...loops.map((row) => {
+          const rival = Math.min(...row.filter((_, j) => j !== i))
+          return Math.max(0, row[i]! - rival + 1)
+        }))
+      })
       return off
     }
   },
@@ -391,6 +423,40 @@ export const CONSTRAINTS: Constraint[] = [
       const pairs = ctx.twoWay()
       const tolerated = Math.floor(TWO_WAY.tolerated * ctx.corridors().length)
       return Math.min(pairs, tolerated) + 10 * Math.max(0, pairs - tolerated)
+    }
+  },
+  {
+    id: "no-two-way-chains",
+    label: "no chain of three two-way pairs (A ⇄ B ⇄ C ⇄ D, or a two-way triangle)",
+    kind: "rule",
+    scope: "graph",
+    weight: 100,
+    measure: (ctx) => {
+      const pairs = ctx.corridors().filter(([a, b]) => ctx.has(a, b) && ctx.has(b, a))
+      const pairsAt = new Array<number>(ctx.n).fill(0)
+      for (const [a, b] of pairs) {
+        pairsAt[a]!++
+        pairsAt[b]!++
+      }
+      // A pair with other pairs at both ends is the middle link of a chain of three.
+      return pairs.filter(([a, b]) => pairsAt[a]! > 1 && pairsAt[b]! > 1).length
+    }
+  },
+  {
+    id: "two-way-apart",
+    label: "two-way pairs don't touch (no A ⇄ B ⇄ C chains)",
+    kind: "wish",
+    scope: "graph",
+    weight: 5,
+    measure: (ctx) => {
+      const pairsAt = new Array<number>(ctx.n).fill(0)
+      for (const [a, b] of ctx.corridors()) {
+        if (ctx.has(a, b) && ctx.has(b, a)) {
+          pairsAt[a]!++
+          pairsAt[b]!++
+        }
+      }
+      return pairsAt.reduce((off, p) => off + Math.max(0, p - 1), 0)
     }
   },
   {

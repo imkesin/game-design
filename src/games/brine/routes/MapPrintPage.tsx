@@ -4,9 +4,12 @@ import { css } from "~/generated/styled-system/css"
 
 /**
  * The home-print map: 4 US Letter portrait pages, one quadrant each. Every quadrant's art lives in a
- * 7.5×7.5in square against the folds (see `FIELD`), so each page holds one square, centred, with a
+ * 8.5×8.5in square against the folds (see `FIELD`), so each page holds one square, centred, with a
  * thin cut line and nothing else. Cut on the lines and butt the four squares together: the cut edges
- * that met at the folds meet again, giving a 15×15in board.
+ * that met at the folds meet again, giving a 17×17in board.
+ *
+ * The square now fills Letter's width edge to edge, so most printers clip it. Home print is no longer
+ * a goal (2026-11-27); a split into 8 sheets is the likely replacement.
  *
  * Order: NW, NE, SW, SE. Print at 100% / "Actual size" with no margins.
  */

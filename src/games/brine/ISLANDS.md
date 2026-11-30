@@ -66,11 +66,11 @@ islands better.
 
 ### Chartmaker (cards)
 
-- The only card faucet: packet loss, intercepts and capture drain hands every round.
+- The only card faucet: packet loss and intercepts drain hands every round.
 - **Smuggler action:** choose one:
   - Gain 1 sail card (from ?).
-  - Upgrade 1 card in hand (stronger, with a side effect: ?). **Conflict:** an upgraded card no
-    longer looks like the rest, which breaks anonymous faces (forged cards become detectable).
+  - Upgrade 1 card in hand (stronger, with a side effect: ?). An upgraded card may look different:
+    the Navy no longer forges (2026-11-28), only backs must match.
 - **Build:** ?
 
 ### ⚓ Shipyard
@@ -82,19 +82,20 @@ islands better.
 
 ### Hideaway (Pirate home)
 
-- Every smuggler starts here and respawns here after a capture.
+- Every smuggler starts here and retreats here after losing a fight. Home turf: smugglers win any
+  fight here (DESIGN.md, Conflict).
 - **Smuggler action:** ?
 - **Build:** ?
 
 ### Port Royal (Navy home)
 
-- The flagship starts here and retreats here when driven off.
-- **Gaol:** a captured smuggler's crew is jailed here (the player respawns at Hideaway).
-- **Smuggler action (OR):**
-  - Buy Legitimacy: pay ? gold per step (pooled by smugglers here?). The only direct
-    gold → Legitimacy, in the Crown's own den, or
-  - break out jailed crew (needs ? strength vs. ?). Freed crew return to their owner (or you?).
-- Risk: the Navy camps at home guarding both. Its revenue loop must pull it out to sea.
+- The flagship starts here and retreats here after losing a fight. Home turf: the Navy wins any
+  fight here.
+- **Smuggler action (raid, only while the Navy is away):** buy Legitimacy: pay ? gold per step
+  (pooled by smugglers here?). The only direct gold → Legitimacy, in the Crown's own den. Gold may
+  already cap raids; if not, cap Legitimacy per round (DESIGN.md, Homes and raids).
+- Risk: the Navy camps at home guarding it. Its revenue loop must pull it out to sea.
+- _Parked 2026-11-29:_ **Gaol** (captured crew jailed here, smugglers break them out).
 
 ### Recruit (name ?)
 

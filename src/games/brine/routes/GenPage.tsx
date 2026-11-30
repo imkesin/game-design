@@ -186,6 +186,12 @@ function Stats({ map }: { map: GeneratedMap }) {
     ["reach 1/2/3", `Smugglers ${m.reach.smugglers.join("/")} · Navy ${m.reach.navy.join("/")} of ${map.n - 1}`],
     ["loops", `Sugar ${m.loops.sugar} · Rum ${m.loops.rum} · Spice ${m.loops.spice}`],
     [
+      "by market (no bases)",
+      `Sugar ${m.marketLoops.sugar.join("/")} · Rum ${m.marketLoops.rum.join("/")} · Spice ${
+        m.marketLoops.spice.join("/")
+      }`
+    ],
+    [
       "via a base",
       `Sugar ${m.viaBaseLoops.sugar} · Rum ${m.viaBaseLoops.rum} · Spice ${m.viaBaseLoops.spice}`
     ],
