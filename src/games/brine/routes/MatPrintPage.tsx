@@ -3,12 +3,12 @@ import { ShipMat } from "~/games/brine/components/ShipMat"
 import { css } from "~/generated/styled-system/css"
 
 /**
- * Ship mats for home print: US Legal landscape (Letter is too narrow once columns fit sleeves), two per sheet, centred, the mat's outline as the cut
- * line. Print one sheet per two smugglers at 100% / "Actual size" with no margins.
+ * Ship mats for home print: US Legal landscape (Letter is too narrow once columns fit sleeves), one per sheet, centred, the mat's outline as the cut
+ * line. Print one sheet per smuggler at 100% / "Actual size" with no margins.
  */
 
 const PAGE = { width: 355.6, height: 215.9 }
-const PER_PAGE = 2
+const PER_PAGE = 1
 
 const printCss = `
   :root { --u: 1mm; }

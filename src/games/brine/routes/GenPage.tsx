@@ -69,8 +69,8 @@ const stats = css({
 const statKey = css({ color: "#a3a3a3" })
 
 const LABEL: Record<Exclude<Role, "filler">, string> = {
-  hideaway: "Hideaway",
-  portRoyal: "Port Royal",
+  hideaway: "Hideout",
+  portRoyal: "Fort",
   sugar: "Sugar",
   rum: "Rum",
   spice: "Spice",
@@ -182,7 +182,7 @@ function Stats({ map }: { map: GeneratedMap }) {
         `${c}×${d}`
       ).join(" ")
     ],
-    ["Hideaway ↔ Port Royal", `${m.hideawayToPortRoyal} / ${m.portRoyalToHideaway} hops`],
+    ["Hideout ↔ Fort", `${m.hideawayToPortRoyal} / ${m.portRoyalToHideaway} hops`],
     ["reach 1/2/3", `Smugglers ${m.reach.smugglers.join("/")} · Navy ${m.reach.navy.join("/")} of ${map.n - 1}`],
     ["loops", `Sugar ${m.loops.sugar} · Rum ${m.loops.rum} · Spice ${m.loops.spice}`],
     [

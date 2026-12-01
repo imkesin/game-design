@@ -1,4 +1,7 @@
+import { Hammer, type LucideIcon, Sailboat } from "lucide-react"
+import { useLayoutEffect, useRef, useState } from "react"
 import { COLOR } from "~/games/brine/colors"
+import { parseMarkFile } from "~/games/brine/components/cardMarks"
 import { SuitShape } from "~/games/brine/components/SuitShape"
 import { DEFAULT_LANE_STYLE, type LaneStyle } from "~/games/brine/map/laneStyle"
 import {
@@ -11,11 +14,14 @@ import {
   ISLANDS,
   type Lane,
   LANES,
+  type Role,
   ROLE_LABEL,
   SHEET
 } from "~/games/brine/map/map"
 import { COMPASS, type Compass, compassVec, isPair, laneKey, PINS, portsOf } from "~/games/brine/map/ports"
+import { MARK_FILES } from "~/games/brine/marks"
 import type { Suit } from "~/games/brine/suits"
+import { FONT } from "~/games/brine/type"
 
 /**
  * The whole board in sheet mm (0,0 = trim top-left), for any `<svg>` viewBox to frame.
@@ -474,27 +480,647 @@ function LaneBadges({ lane, gap, guides }: { lane: Lane; gap: number; guides: bo
   )
 }
 
+/**
+ * An island's name tag (mm): a dark tag hanging from the island's top tangent (its top edge on the
+ * rim's outer edge), white uppercase text in the card-name style, leaving the island's centre for
+ * iconography. The tag hugs the rendered text (measured, not estimated).
+ */
+const RIM = 1
+const TAG_TEXT = 3.8
+const TAG = {
+  text: TAG_TEXT,
+  padX: 1.1 * TAG_TEXT,
+  height: 1.75 * TAG_TEXT,
+  top: ISLAND_R + RIM / 2,
+  corner: 0.8,
+  roleGap: 4
+}
+
+function IslandTag({ x, y, name }: { x: number; y: number; name: string }) {
+  const text = useRef<SVGTextElement>(null)
+  const [width, setWidth] = useState(0)
+  useLayoutEffect(() => setWidth(text.current?.getComputedTextLength() ?? 0), [name])
+  const w = width + 2 * TAG.padX
+  const cy = y - TAG.top + TAG.height / 2
+  return (
+    <g>
+      <rect
+        x={x - w / 2}
+        y={y - TAG.top}
+        width={w}
+        height={TAG.height}
+        rx={TAG.corner}
+        fill={COLOR.ink}
+        visibility={width ? "visible" : "hidden"}
+      />
+      <text
+        ref={text}
+        x={x}
+        y={cy}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontSize={TAG.text}
+        fontWeight={700}
+        letterSpacing={TAG.text * 0.05}
+        fill={COLOR.paper}
+        fontFamily="Georgia, serif"
+      >
+        {name.toUpperCase()}
+      </text>
+    </g>
+  )
+}
+
+/**
+ * Role symbols (mm): a square `size` box centred on the island, clear of the tag, in `lane` grey so
+ * they sit back behind the name tag. Markets show the `marks/trade-exchange.svg` symbol.
+ */
+const SYMBOL = { size: 20 }
+
+/** A mark's art: a `marks/<name>.svg`, or a Lucide stand-in until that file lands. */
+type MarkArt = ({ kind: "file" } & ReturnType<typeof parseMarkFile>) | { kind: "icon"; icon: LucideIcon }
+
+function markFile(name: string, standIn?: LucideIcon): MarkArt | undefined {
+  const raw = MARK_FILES[name]
+  if (raw !== undefined) return { kind: "file", ...parseMarkFile(raw) }
+  return standIn && { kind: "icon", icon: standIn }
+}
+
+const TRADE = markFile("trade-exchange")
+const CREW = markFile("crew")
+const REPAIR = markFile("repair", Hammer)
+const SAILS = markFile("sails", Sailboat)
+const WEAPONS = markFile("weapons")
+const SHIP = markFile("smuggler-ship")
+
+/** A source island's good and how many crew earn one free, by island id. */
+const SOURCES: Record<string, { good: MarkArt | undefined; crew: number }> = {
+  sugar: { good: markFile("sugar"), crew: 1 },
+  rum: { good: markFile("rum-barrel"), crew: 2 },
+  spice: { good: markFile("spices"), crew: 3 }
+}
+
+/** One mark file drawn in an `size` mm square at (x, y), its top-left corner. */
+function Mark(
+  { file, x, y, size, halo }: {
+    file: MarkArt | undefined
+    x: number
+    y: number
+    size: number
+    /** A land-coloured outline (mm) cut round the art, to part it from art behind. */
+    halo?: number | undefined
+  }
+) {
+  if (!file) return null
+  if (file.kind === "icon") return <file.icon x={x} y={y} width={size} height={size} strokeWidth={2} />
+  const units = Number(file.viewBox.split(/\s+/)[2] ?? 24) / size
+  return (
+    <svg
+      x={x}
+      y={y}
+      width={size}
+      height={size}
+      viewBox={file.viewBox}
+      overflow="visible"
+      style={halo ? { stroke: COLOR.land, strokeWidth: 2 * halo * units, paintOrder: "stroke" } : undefined}
+      dangerouslySetInnerHTML={{ __html: file.inner }}
+    />
+  )
+}
+
+/**
+ * `count` copies of a mark (crew, ships) in a `size` mm column centred at (cx, cy): one meeple, or a tight cluster, each meeple
+ * in front of the ones listed before it and parted from them by a land-coloured halo. Two step
+ * down-right; three form a triangle, two behind and one in front. Offsets are in column widths.
+ */
+type ClusterLayout = {
+  scale: number
+  at: readonly (readonly [number, number])[]
+  /** Depth by tone instead of a halo: copies behind the front one in `muted`, nothing cut away. */
+  fade?: boolean
+}
+
+const CLUSTERS: Record<number, ClusterLayout> = {
+  2: { scale: 0.78, at: [[-0.1, -0.1], [0.1, 0.1]] },
+  3: { scale: 0.66, at: [[-0.17, -0.12], [0.17, -0.12], [0, 0.12]] }
+}
+const CLUSTER_HALO = 0.6
+
+type ClusterLayouts = typeof CLUSTERS
+
+/**
+ * Ships are wide, with fine rigging a halo would bite into, so two sail staggered (one behind,
+ * up and to the left) and the one behind is faded rather than cut. They need a wider column
+ * (`SHIP_COLUMN` marks) than the upright meeples.
+ */
+const SHIP_COLUMN = 1.5
+const SHIP_CLUSTERS: ClusterLayouts = {
+  2: { scale: 0.85, at: [[-0.28, -0.2], [0.22, 0.16]], fade: true }
+}
+
+function Cluster(
+  { art, count, cx, cy, size, layouts = CLUSTERS }: {
+    art: MarkArt | undefined
+    count: number
+    cx: number
+    cy: number
+    size: number
+    layouts?: ClusterLayouts | undefined
+  }
+) {
+  const cluster = layouts[count]
+  if (!cluster) return <Mark file={art} x={cx - size / 2} y={cy - size / 2} size={size} />
+  const s = size * cluster.scale
+  return (
+    <g>
+      {cluster.at.map(([dx, dy], k) => (
+        <g key={k} color={cluster.fade && k < cluster.at.length - 1 ? COLOR.muted : undefined}>
+          <Mark
+            file={art}
+            x={cx + dx * size - s / 2}
+            y={cy + dy * size - s / 2}
+            size={s}
+            halo={k > 0 && !cluster.fade ? CLUSTER_HALO : undefined}
+          />
+        </g>
+      ))}
+    </g>
+  )
+}
+
+/**
+ * A source's rules in two rows split by a hairline (mm), on three shared columns so the rows line up:
+ * on top `good PER crew` (1 good free per crew aboard), below `coin → good` (buy more), the arrow
+ * (the rule rows' length) centred under PER. The middle column is PER's rendered width, measured; the outer two are one mark wide.
+ * The coin is a ring around a "$".
+ */
+const SOURCE_MARK = 12
+const SOURCE = {
+  mark: SOURCE_MARK,
+  coin: 0.85 * SOURCE_MARK,
+  /** The coin's "$", as a share of the coin's width. */
+  coinText: 0.62,
+  gap: 1.6,
+  text: 3,
+  /** Each row's centre sits this far from the hairline, so marks clear it by 1.5mm. */
+  row: SOURCE_MARK / 2 + 1.5,
+  line: 0.3
+}
+
+function SourceRules(
+  { x, y, good, crew }: { x: number; y: number; good: MarkArt | undefined; crew: number }
+) {
+  const text = useRef<SVGTextElement>(null)
+  const [per, setPer] = useState(0)
+  useLayoutEffect(() => setPer(text.current?.getComputedTextLength() ?? 0), [])
+  const { mark, coin, coinText, gap, text: size, row, line } = SOURCE
+  const half = mark + gap + per / 2
+  const left = x - half + mark / 2
+  const right = x + half - mark / 2
+  const top = y - row
+  const bottom = y + row
+  // The rule rows' arrow, scaled with the marks so it keeps its proportion beside larger art.
+  const k = mark / RULE.mark
+  const arrow = RULE.arrow * k
+  const head = RULE.head * k
+  return (
+    <g visibility={per ? "visible" : "hidden"}>
+      <Mark file={good} x={left - mark / 2} y={top - mark / 2} size={mark} />
+      <text
+        ref={text}
+        x={x}
+        y={top}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontFamily="Georgia, serif"
+        fontWeight={700}
+        fontSize={size}
+        letterSpacing={size * 0.05}
+        fill="currentColor"
+      >
+        PER
+      </text>
+      <Cluster art={CREW} count={crew} cx={right} cy={top} size={mark} />
+      <line x1={x - half} y1={y} x2={x + half} y2={y} stroke="currentColor" strokeWidth={line} />
+      <circle cx={left} cy={bottom} r={coin / 2 - 0.35} fill={COLOR.paper} stroke="currentColor" strokeWidth={0.7} />
+      <text
+        x={left}
+        y={bottom}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontFamily={FONT.numerals}
+        fontWeight={700}
+        fontSize={coin * coinText}
+        fill="currentColor"
+      >
+        $
+      </text>
+      <Arrow x1={x - arrow / 2} x2={x + arrow / 2} y={bottom} head={head} weight={0.6 * k} />
+      <Mark file={good} x={right - mark / 2} y={bottom - mark / 2} size={mark} />
+    </g>
+  )
+}
+
+/**
+ * A row of rule parts (mm) centred at (x, y), laid out left to right from their widths: marks one
+ * `mark` wide, the coin `coin` wide, the arrow `arrow` long, words as rendered (measured).
+ */
+type RulePart =
+  | { kind: "mark"; art: MarkArt | undefined }
+  /** `columns`: the part's width in marks (default 1), kept the same across rows so they align. */
+  | {
+    kind: "cluster"
+    art: MarkArt | undefined
+    count: number
+    layouts?: ClusterLayouts
+    columns?: number
+    /** A lone copy in a wide column sits at its end, by the next part; clusters fill it. */
+    hug?: boolean
+  }
+  /** `tight` closes the gap on its inner side, for parentheses hugging what they hold. */
+  | { kind: "word"; text: string; size?: number; weight?: number; tight?: "left" | "right" }
+  /** A coin showing `label` (a price), or "$" for "gold, per unit". */
+  | { kind: "coin"; label?: string }
+  | { kind: "arrow" }
+  /** "Nothing": a cross the size of a coin. */
+  | { kind: "none" }
+  /** Wind cards: one, or a fan of two (the back one faded), one mark tall. */
+  | { kind: "card"; count: 1 | 2 }
+
+const RULE_MARK = 7.5
+/**
+ * `arrowPad`: clear space inside the arrow's slot on each side. The coin fills its slot edge to edge
+ * while mark art sits inset in its square, so without it the arrow reads crammed against the coin.
+ */
+const RULE = {
+  mark: RULE_MARK,
+  coin: 0.85 * RULE_MARK,
+  arrow: 3.2,
+  arrowPad: 0.9,
+  gap: 1,
+  tight: 0.3,
+  text: 3,
+  head: 1.2
+}
+
+function Coin({ cx, cy, d, label = "$" }: { cx: number; cy: number; d: number; label?: string | undefined }) {
+  return (
+    <g>
+      <circle cx={cx} cy={cy} r={d / 2 - 0.35} fill={COLOR.paper} stroke="currentColor" strokeWidth={0.7} />
+      <text
+        x={cx}
+        y={cy}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontFamily={FONT.numerals}
+        fontWeight={700}
+        fontSize={d * 0.62}
+        fill="currentColor"
+        style={{ fontVariantNumeric: "lining-nums" }}
+      >
+        {label}
+      </text>
+    </g>
+  )
+}
+
+function Arrow(
+  { x1, x2, y, head, weight = 0.6 }: { x1: number; x2: number; y: number; head: number; weight?: number }
+) {
+  return (
+    <g fill="none" stroke="currentColor" strokeWidth={weight} strokeLinecap="round" strokeLinejoin="round">
+      <line x1={x1} y1={y} x2={x2} y2={y} />
+      <polyline points={`${x2 - head},${y - head} ${x2},${y} ${x2 - head},${y + head}`} />
+    </g>
+  )
+}
+
+function Word(
+  { x, y, text, size, weight = 700, measure }: {
+    x: number
+    y: number
+    text: string
+    size: number
+    weight?: number | undefined
+    measure?: (w: number) => void
+  }
+) {
+  const ref = useRef<SVGTextElement>(null)
+  const report = useRef(measure)
+  report.current = measure
+  // Measure once per text and size; the callback is read through a ref so a new closure each render
+  // doesn't re-run this (and loop through the parent's state).
+  useLayoutEffect(() => report.current?.(ref.current?.getComputedTextLength() ?? 0), [text, size, weight])
+  return (
+    <text
+      ref={ref}
+      x={x}
+      y={y}
+      textAnchor="middle"
+      dominantBaseline="central"
+      fontFamily="Georgia, serif"
+      fontWeight={weight}
+      fontSize={size}
+      letterSpacing={size * 0.05}
+      fill="currentColor"
+    >
+      {text}
+    </text>
+  )
+}
+
+/**
+ * A generic wind card (mm): a rounded card `height` tall with a four-point compass star, standing for
+ * "a Wind" of any suit. Two fan out from a shared foot, the back one faded like a ship pair's.
+ */
+const CARD = { aspect: 0.66, corner: 0.8, line: 0.5, star: 0.32, fan: 11 }
+
+function WindCard(
+  { cx, cy, height, angle = 0, color }: { cx: number; cy: number; height: number; angle?: number; color?: string }
+) {
+  const w = height * CARD.aspect
+  const r = w * CARD.star
+  const t = r * 0.28
+  const star = `M ${cx} ${cy - r} L ${cx + t} ${cy - t} L ${cx + r} ${cy} L ${cx + t} ${cy + t} L ${cx} ${cy + r} L ${
+    cx - t
+  } ${cy + t} L ${cx - r} ${cy} L ${cx - t} ${cy - t} Z`
+  return (
+    <g color={color} transform={`rotate(${angle} ${cx} ${cy + height / 2})`}>
+      <rect
+        x={cx - w / 2}
+        y={cy - height / 2}
+        width={w}
+        height={height}
+        rx={CARD.corner}
+        fill={COLOR.paper}
+        stroke="currentColor"
+        strokeWidth={CARD.line}
+      />
+      <path d={star} fill="currentColor" />
+    </g>
+  )
+}
+
+function WindCards({ cx, cy, height, count }: { cx: number; cy: number; height: number; count: 1 | 2 }) {
+  if (count === 1) return <WindCard cx={cx} cy={cy} height={height} />
+  const shift = height * 0.12
+  return (
+    <g>
+      <WindCard cx={cx - shift} cy={cy} height={height} angle={-CARD.fan} color={COLOR.muted} />
+      <WindCard cx={cx + shift} cy={cy} height={height} angle={CARD.fan} />
+    </g>
+  )
+}
+
+/** `scale` enlarges the whole row about its centre, strokes included, for a lone row with room. */
+function RuleRow({ x, y, parts, scale = 1 }: { x: number; y: number; parts: readonly RulePart[]; scale?: number }) {
+  const [words, setWords] = useState<Record<number, number>>({})
+  const { mark, coin, arrow, arrowPad, gap, tight, text, head } = RULE
+  const width = (p: RulePart, k: number) =>
+    p.kind === "mark"
+      ? mark
+      : p.kind === "cluster"
+      ? mark * (p.columns ?? 1)
+      : p.kind === "coin"
+      ? coin
+      : p.kind === "arrow"
+      ? arrow + 2 * arrowPad
+      : p.kind === "none"
+      ? coin
+      : p.kind === "card"
+      ? mark * (p.count === 2 ? 1.1 : 0.7)
+      : words[k] ?? 0
+  /** The gap after part k: tight when either side asks to hug the other. */
+  const after = (k: number) => {
+    const a = parts[k]
+    const b = parts[k + 1]
+    const hug = (a?.kind === "word" && a.tight === "left") || (b?.kind === "word" && b.tight === "right")
+    return hug ? tight : gap
+  }
+  const ready = parts.every((p, k) => p.kind !== "word" || words[k] !== undefined)
+  const total = parts.reduce((sum, p, k) => sum + width(p, k) + (k < parts.length - 1 ? after(k) : 0), 0)
+  let left = x - total / 2
+  return (
+    <g
+      visibility={ready ? "visible" : "hidden"}
+      transform={scale === 1 ? undefined : `translate(${x} ${y}) scale(${scale}) translate(${-x} ${-y})`}
+    >
+      {parts.map((p, k) => {
+        const w = width(p, k)
+        const at = left
+        left += w + after(k)
+        const cx = at + w / 2
+        switch (p.kind) {
+          case "mark":
+            return <Mark key={k} file={p.art} x={at} y={y - mark / 2} size={mark} />
+          case "coin":
+            return <Coin key={k} cx={cx} cy={y} d={coin} label={p.label} />
+          case "none": {
+            const r = coin * 0.18
+            return (
+              <g key={k} stroke="currentColor" strokeWidth={0.7} strokeLinecap="round">
+                <line x1={cx - r} y1={y - r} x2={cx + r} y2={y + r} />
+                <line x1={cx - r} y1={y + r} x2={cx + r} y2={y - r} />
+              </g>
+            )
+          }
+          case "card":
+            return <WindCards key={k} cx={cx} cy={y} height={mark} count={p.count} />
+          case "cluster":
+            return (
+              <Cluster
+                key={k}
+                art={p.art}
+                count={p.count}
+                cx={p.hug && p.count === 1 ? at + w - mark / 2 : cx}
+                cy={y}
+                size={mark}
+                layouts={p.layouts}
+              />
+            )
+          case "arrow":
+            return <Arrow key={k} x1={at + arrowPad} x2={at + w - arrowPad} y={y} head={head} />
+          case "word":
+            return (
+              <Word
+                key={k}
+                x={cx}
+                y={y}
+                text={p.text}
+                size={p.size ?? text}
+                weight={p.weight}
+                measure={(m) => setWords((ws) => (ws[k] === m ? ws : { ...ws, [k]: m }))}
+              />
+            )
+        }
+      })}
+    </g>
+  )
+}
+
+/**
+ * The shipyard (mm): repair, or (below the hairline) refit; the line itself reads as OR. Top: one
+ * repair free + (a repair PER coin). Bottom: pay (the mat's sails price) for the next sails level.
+ */
+/** Both rows at full size, centred on the hairline; the long repair row may run close to the rim. */
+const YARD = { row: RULE.mark / 2 + 2.5, rule: 30, line: 0.3, paren: RULE.mark * 0.6, plus: 3.4 }
+
+function ShipyardRules({ x, y }: { x: number; y: number }) {
+  const { row, rule, line, paren, plus } = YARD
+  return (
+    <g>
+      <RuleRow
+        x={x}
+        y={y - row}
+        parts={[
+          { kind: "mark", art: REPAIR },
+          { kind: "word", text: "+", size: plus },
+          { kind: "word", text: "(", size: paren, weight: 400, tight: "left" },
+          { kind: "mark", art: REPAIR },
+          { kind: "word", text: "PER" },
+          { kind: "coin" },
+          { kind: "word", text: ")", size: paren, weight: 400, tight: "right" }
+        ]}
+      />
+      <line x1={x - rule / 2} y1={y} x2={x + rule / 2} y2={y} stroke="currentColor" strokeWidth={line} />
+      <RuleRow x={x} y={y + row} parts={[{ kind: "coin" }, { kind: "arrow" }, { kind: "mark", art: SAILS }]} />
+    </g>
+  )
+}
+
+/** The recruiting island (mm): one row, (coin PER crew) → crew: a new hand costs 1 per crew aboard. */
+function RecruitRules({ x, y }: { x: number; y: number }) {
+  const { paren } = YARD
+  return (
+    <RuleRow
+      x={x}
+      y={y}
+      parts={[
+        { kind: "word", text: "(", size: paren, weight: 400, tight: "left" },
+        { kind: "coin" },
+        { kind: "word", text: "PER" },
+        { kind: "mark", art: CREW },
+        { kind: "word", text: ")", size: paren, weight: 400, tight: "right" },
+        { kind: "arrow" },
+        { kind: "mark", art: CREW }
+      ]}
+    />
+  )
+}
+
+/**
+ * The arms dealer (mm): weapons cost more in company. Top, alone (just your ship): `alone` gold per
+ * weapon; below the hairline, with another smuggler on the island: `crowd`. Both rows share the same
+ * column widths so they line up; the lone ship hugs the end of its wide column, by the coin.
+ */
+const ARMS = { alone: 2, crowd: 4 }
+
+function ArmoryRules({ x, y }: { x: number; y: number }) {
+  const { row, rule, line } = YARD
+  const price = (ships: number, cost: number): RulePart[] => [
+    { kind: "cluster", art: SHIP, count: ships, layouts: SHIP_CLUSTERS, columns: SHIP_COLUMN, hug: true },
+    { kind: "coin", label: String(cost) },
+    { kind: "arrow" },
+    { kind: "mark", art: WEAPONS }
+  ]
+  return (
+    <g>
+      <RuleRow x={x} y={y - row} parts={price(1, ARMS.alone)} />
+      <line x1={x - rule / 2} y1={y} x2={x + rule / 2} y2={y} stroke="currentColor" strokeWidth={line} />
+      <RuleRow x={x} y={y + row} parts={price(2, ARMS.crowd)} />
+    </g>
+  )
+}
+
+/**
+ * The reef (mm): dive for wreckage, 1 gold, but only alone; in company, nothing. Same grammar as the
+ * arms dealer: one ship over the hairline, a pair below.
+ */
+const SALVAGE = { alone: 1 }
+
+function SalvageRules({ x, y }: { x: number; y: number }) {
+  const { row, rule, line } = YARD
+  const ships = (count: number): RulePart => ({
+    kind: "cluster",
+    art: SHIP,
+    count,
+    layouts: SHIP_CLUSTERS,
+    columns: SHIP_COLUMN,
+    hug: true
+  })
+  return (
+    <g>
+      <RuleRow
+        x={x}
+        y={y - row}
+        parts={[ships(1), { kind: "arrow" }, { kind: "coin", label: String(SALVAGE.alone) }]}
+      />
+      <line x1={x - rule / 2} y1={y} x2={x + rule / 2} y2={y} stroke="currentColor" strokeWidth={line} />
+      <RuleRow x={x} y={y + row} parts={[ships(2), { kind: "arrow" }, { kind: "none" }]} />
+    </g>
+  )
+}
+
+/**
+ * The breakers (mm): draw 2 Winds, keep 1 (the other to the deep sea): two cards → one. A lone short
+ * row, so it's drawn `DRAW_SCALE` times the rule rows' size.
+ */
+const DRAW_SCALE = 1.5
+
+function DrawRules({ x, y }: { x: number; y: number }) {
+  return (
+    <RuleRow
+      x={x}
+      y={y}
+      scale={DRAW_SCALE}
+      parts={[{ kind: "card", count: 2 }, { kind: "arrow" }, { kind: "card", count: 1 }]}
+    />
+  )
+}
+
+/**
+ * The chartmaker (mm): buy a card from the off-map card row, gold → card. Prices live on the row (slot
+ * prices), not here, so they can change without reprinting the map. Drawn at the breakers' scale.
+ */
+function BuyCardRules({ x, y }: { x: number; y: number }) {
+  return (
+    <RuleRow
+      x={x}
+      y={y}
+      scale={DRAW_SCALE}
+      parts={[{ kind: "coin" }, { kind: "arrow" }, { kind: "card", count: 1 }]}
+    />
+  )
+}
+
+function IslandSymbol({ id, x, y, role }: { id: string; x: number; y: number; role: Role }) {
+  const { size } = SYMBOL
+  return (
+    <g color={COLOR.lane}>
+      {role === "market" && <Mark file={TRADE} x={x - size / 2} y={y - size / 2} size={size} />}
+      {role === "shipyard" && <ShipyardRules x={x} y={y} />}
+      {role === "recruit" && <RecruitRules x={x} y={y} />}
+      {role === "armory" && <ArmoryRules x={x} y={y} />}
+      {role === "salvage" && <SalvageRules x={x} y={y} />}
+      {role === "draw" && <DrawRules x={x} y={y} />}
+      {role === "chartmaker" && <BuyCardRules x={x} y={y} />}
+      {SOURCES[id] && <SourceRules x={x} y={y} good={SOURCES[id].good} crew={SOURCES[id].crew} />}
+    </g>
+  )
+}
+
 function IslandArt({ id }: { id: string }) {
   const { x, y, name, role } = island(id)
   const label = ROLE_LABEL[role]
   return (
     <g>
-      <circle cx={x} cy={y} r={ISLAND_R} fill={COLOR.land} stroke={COLOR.ink} strokeWidth={1} />
-      <text
-        x={x}
-        y={label ? y - 0.5 : y + 2}
-        textAnchor="middle"
-        fontSize={6}
-        fontWeight={700}
-        fill={COLOR.ink}
-        fontFamily="Georgia, serif"
-      >
-        {name}
-      </text>
+      <circle cx={x} cy={y} r={ISLAND_R} fill={COLOR.land} stroke={COLOR.ink} strokeWidth={RIM} />
+      <IslandTag x={x} y={y} name={name} />
+      <IslandSymbol id={id} x={x} y={y} role={role} />
       {label && (
         <text
           x={x}
-          y={y + 6}
+          y={y - TAG.top + TAG.height + TAG.roleGap}
           textAnchor="middle"
           fontSize={3}
           letterSpacing={0.35}

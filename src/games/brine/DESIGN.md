@@ -225,18 +225,18 @@ sail, fight, end of round. Why it runs that way:
   Ideal shape: a single-wind 4-cycle with source and market on opposite corners and a blank islet
   between, so both doubles land on action islands:
   `Source ─w─▶ islet ─w─▶ Market ─w─▶ islet ─w─▶ Source`.
-- **Current map (re-lettered at Bazaar and Shoals, 2026-12-01):**
+- **Current map (re-lettered at N Market and Shoals, 2026-12-01):**
 
-  | Wind | Loop                                                            | Cards |
-  | ---- | --------------------------------------------------------------- | ----- |
-  | N    | Sugar =N⇒ Bazaar ═NN═▶ Sugar (via Breakers)                     | 2     |
-  | E    | Sugar =N⇒ Bazaar ═EE═▶ Sugar (via Breakers)                     | 2     |
-  | S    | Sugar ═SS═▶ Wharf ═SS═▶ Sugar (via Saltmarsh, Hideaway)         | 2     |
-  | W    | Rum ═WW═▶ Wharf ═WW═▶ Rum (via Saltmarsh, Driftwood)            | 2     |
-  | —    | Spice =E⇒ Coral ═WW═▶ Wharf ═NN═▶ Spice (via Saltmarsh, Shoals) | 3     |
+  | Wind | Loop                                                               | Cards |
+  | ---- | ------------------------------------------------------------------ | ----- |
+  | N    | Sugar =N⇒ N Market ═NN═▶ Sugar (via Breakers)                      | 2     |
+  | E    | Sugar =N⇒ N Market ═EE═▶ Sugar (via Breakers)                      | 2     |
+  | S    | Sugar ═SS═▶ S Market ═SS═▶ Sugar (via Saltmarsh, Hideout)          | 2     |
+  | W    | Rum ═WW═▶ S Market ═WW═▶ Rum (via Saltmarsh, Driftwood)            | 2     |
+  | —    | Spice =E⇒ Coral ═WW═▶ S Market ═NN═▶ Spice (via Saltmarsh, Shoals) | 3     |
 
   Spice is 3 cards on purpose (scarce, valuable): its shortest loop is 5 hops. Lopsided: N and E
-  share Sugar–Bazaar, and Bazaar serves only Sugar. Fix on the next map (generator backlog 3).
+  share Sugar–N Market, and N Market serves only Sugar. Fix on the next map (generator backlog 3).
 
 ### Hand management (Concordia-style)
 
@@ -265,7 +265,8 @@ sail, fight, end of round. Why it runs that way:
 
 ```
 ┌──────────────────────────────────┐
-│ HOLD ■■□   ☠ 0 1 2 3 4 5 …       │   hold + deadliness along the top
+│             SAILS  o─o─o─o─o─o   │   sails track over hull cols 2–7
+│                    ▫▪▪■▪▪▫ HULL  │   hull-shaped hold, top right
 │   N   │   E   │   S   │   W      │   4 wind columns, one row
 └──────────────────────────────────┘
 [ N strip ][ E strip ][ S strip ][ W strip ]   cards tuck under the bottom edge
@@ -273,12 +274,36 @@ sail, fight, end of round. Why it runs that way:
 ```
 
 - **Ship mat:** one per smuggler. Four wind columns in one row, clockwise round the rose (N E S W),
-  each a sleeved card wide (66mm, 4mm gaps): 276mm, so it prints on Legal landscape, 2 per sheet.
+  each a sleeved card wide (66mm, 4mm gaps): 276mm, so it prints on Legal landscape, 1 per sheet.
   Each column's tuck slot is a short trapezoid standing on the bottom edge, its top edge through the
   centre of the card's own wind mark (same compass bezel as the cards).
-  - **Hold:** cargo cube slots. 3 open (?), the rest locked; hull upgrades unlock them (?).
-  - **Deadliness track:** combat strength. Skulls taken as orders move it, and so may crew and
-    upgrades.
+  - **Hold:** cargo cube squares laid out as a hull seen from above, columns bow→stern [1 2 2 3 2 2
+    1] (13), tapered at both ends. 20mm hatches edge to edge on a planked deck (pointed bow,
+    bowsprit, transom stern, gunwale rail), top right (left side of the mat stays open).
+  - **Sails track:** labelled SAILS, above the hull, a line through 11mm circles (fit a 10mm disc
+    marker), one centred on each hull column from column 2 to the stern (6). The marker starts on
+    the first circle. Mat 120mm tall.
+  - **Sails rules (2026-12-01):** you may fill hull columns from the bow (left) up to the column
+    under your sails marker. **Speed = empty open columns** (up to the marker; locked ones don't
+    count; a partly filled column isn't empty). Each step up adds room or, left empty, speed: cargo
+    vs speed is the ship's trade-off.
+  - **Crew (2026-12-01):** crew sit in hull squares like cargo. At a source, take 1 of its good free
+    per N crew aboard ("stealing"; N = Sugar 1, Rum 2, Spices 3, drawn on the island as a meeple
+    cluster), then buy more (price ?). So crew compete with cargo for room and, filling a column,
+    cost speed. Crew symbol: a meeple, `marks/crew.svg`.
+  - **Weapons (2026-12-01)** sit in hull squares too, adding combat strength. Bought at Gull Rock,
+    dearer in company (ISLANDS.md). The hull holds cargo, crew, damage and weapons: one budget.
+  - **Start (2026-12-01):** 0 crew and some gold (?). Opening choice: Driftwood first (free hand, a
+    1-gold second) for free goods later, or straight to a source to buy goods now. Tune starting
+    gold so both openings are live.
+  - **Damage tokens (2026-12-01)** also sit in hull squares. Repair them, or refit Sails, at the
+    Docks (one OR the other per visit; see ISLANDS.md).
+  - **Sails costs:** 3, 4, 5, 6, 7 gold per step (25 to max). Flatter than 3/6/9/12/15 (last step 15
+    gold for one square) and 3/5/7/9/11; value is half room, half speed. Tune once sell prices
+    exist. Printed inside each circle after the first (the price to move onto it): the marker hides
+    paid steps, so the next number showing is the next price. A badge between circles fought the
+    shape.
+  - _No deadliness track (2026-12-01):_ deadliness is being reworked; not a mat track.
   - **Gold** stays loose coins: smugglers pool it by handing it over on the same island.
 - **Tableau = tucked cards.** A card tucks under the mat's bottom edge in its wind's column, only
   its 20mm ability strip showing. A 2nd card tucks under the 1st, 20mm lower. **No cap** for now
@@ -316,7 +341,7 @@ Two rules and one exception. Smooth and deterministic; no elimination.
 1. **Lurk:** a smuggler who arrives where the Navy is takes no action.
 2. **Fight:** at the end of the round, the Navy fights every smuggler on its island, strength
    pooled. At most one fight per round, in one place.
-3. **Home turf:** a fight at Hideaway or Port Royal is won by the home side, whatever the strengths.
+3. **Home turf:** a fight at Hideout or Fort is won by the home side, whatever the strengths.
 
 - **The Navy's seat sets who lurks.**
   - Island it leaves: smugglers arriving before it lurk; after it, they act.
@@ -324,7 +349,7 @@ Two rules and one exception. Smooth and deterministic; no elimination.
   - Holding (Anchor): every arrival lurks, then fights.
 - **Lurkers never act**, even if they win: no resuming turn order after the fight. A lurk at an
   island the Navy then leaves is wasted, the price of guessing wrong.
-- **Reinforcement is the Two Generals bet:** "I'm going to Sugar Cay; if the Navy comes, join me."
+- **Reinforcement is the Two Generals bet:** "I'm going to Sugar; if the Navy comes, join me."
   Everyone on the island at the end counts, lurkers included. Delivered orders also pay the whole
   table through activation (see Ship mat and tableau).
 - **Strength:** the Navy beats any lone smuggler. Strength grows on both sides (deadliness, crew,
@@ -333,25 +358,25 @@ Two rules and one exception. Smooth and deterministic; no elimination.
   beat 2 smugglers early (?), so a pack needs 3 or grown deadliness; the Navy denies what the pack
   needs by sitting on it; crowd loading costs; solo-island abilities; skewed starting hands.
 
-| Fight result  | Effect                                                                     |
-| ------------- | -------------------------------------------------------------------------- |
-| Smugglers win | Navy retreats to Port Royal. Legitimacy ↑ (?)                              |
-| Navy wins     | Smugglers retreat to Hideaway and lose their cargo. Authority ↑. Catch-up? |
+| Fight result  | Effect                                                                    |
+| ------------- | ------------------------------------------------------------------------- |
+| Smugglers win | Navy retreats to Fort. Legitimacy ↑ (?)                                   |
+| Navy wins     | Smugglers retreat to Hideout and lose their cargo. Authority ↑. Catch-up? |
 
 A catch-up gift (?) must be worth less than lost cargo, or sacrificial lurks pay.
 
 #### Homes and raids
 
-- **Homes are enterable.** A smuggler reaching Port Royal while the Navy is away takes its action
+- **Homes are enterable.** A smuggler reaching Fort while the Navy is away takes its action
   (Legitimacy). If the Navy sails home later that round, the raider keeps that action but loses the
-  end-of-round fight on home turf. Same for a Navy raiding an empty Hideaway (Authority, ?).
-- **One flagship can't guard and hunt.** Port Royal is open every round the Navy is away, while the
-  smugglers guard Hideaway cheaply (any one ship there). Cap raid payoffs per round (e.g. +1
+  end-of-round fight on home turf. Same for a Navy raiding an empty Hideout (Authority, ?).
+- **One flagship can't guard and hunt.** Fort is open every round the Navy is away, while the
+  smugglers guard Hideout cheaply (any one ship there). Cap raid payoffs per round (e.g. +1
   Legitimacy per raid, however many raiders; ?) so pack raids don't force the Navy to camp home. If
   Navy raids prove useless, make them rarer but bigger.
-- **No spawn camping:** the Navy can't hold Hideaway against any smuggler, and each home has 3+
+- **No spawn camping:** the Navy can't hold Hideout against any smuggler, and each home has 3+
   distinct exits (generator rule `base-exits`), so one flagship can't cork it.
-- **Gaol parked (2026-11-29):** jailing crew in Port Royal and breaking them out. Cool, deferred.
+- **Gaol parked (2026-11-29):** jailing crew in Fort and breaking them out. Cool, deferred.
 
 _Superseded 2026-11-29:_ capture (lose cargo and hand, crew to the Gaol); defense-only pooling;
 fights on arrival; the Navy always last.
@@ -393,10 +418,10 @@ Routes: `/brine` (preview, with a tucked-mat demo), `/brine/print/map` (4 Letter
   folds, so the map is one 17×17in field (7.5in → 8in → 8.5in on 2026-11-27). Nothing leaves the
   field (checked on the preview). **Home print is no longer a goal:** 8.5in fills Letter's width
   with no margin; a split into 8 sheets is the likely way back.
-- **Map (2026-11-27):** generator seed 114000, 14 islands: Hideaway (Pirate home), Port Royal (Navy
-  home; its Gaol is parked), Sugar Cay, Rum Cove, Spice Key, 2 markets (Bazaar north, Wharf south),
-  7 blank islets. Islands on the 1in grid, every one ≥2in off both folds. See the generator backlog
-  for how it was bridged.
+- **Map (2026-11-27):** generator seed 114000, 14 islands: Hideout (Pirate home), Fort (Navy home;
+  its Gaol is parked), Sugar, Rum, Spices, 2 markets (N Market north, S Market south), 7 blank
+  islets. Islands on the 1in grid, every one ≥2in off both folds. See the generator backlog for how
+  it was bridged.
 - **Directed lanes:** each lane is a one-way arrow; A→B says nothing about B→A. Some lanes have no
   return. Each runs from open water to an open chevron head, with clear water between both ends and
   the rims. **No tail chevrons** (dropped 2026-11-27): the head and the badges ringing each island
@@ -473,7 +498,7 @@ Routes: `/brine` (preview, with a tucked-mat demo), `/brine/print/map` (4 Letter
   - Likely family: +1 on one basic action for one good (load or sell × Sugar, Rum, Spices). ?
 - No Wind to send: see Messages, **Empty-handed sender**.
 - _Open:_ the level-1 pool (cards, count); whether the pools stay 4 per suit.
-- _Open:_ the card faucet must be within a move or two of Hideaway, or weak starts stall.
+- _Open:_ the card faucet must be within a move or two of Hideout, or weak starts stall.
 - Pawns and contraband: any cubes or meeples.
 
 ## Map generator (v0 built, 2026-11-25)
@@ -493,10 +518,10 @@ Routes: `/brine` (preview, with a tucked-mat demo), `/brine/print/map` (4 Letter
 
 - **Both markets pull (2026-11-27, rule `E-markets`):** each market is **strictly** the nearest for
   at least one good (a real 2/1 split; ties don't count), and for every good the other market's loop
-  is at most 1 hop longer. Market loops **never pass Hideaway or Port Royal**: a "fallback" through
-  the Navy's home is no fallback. The first version counted ties and base routes, and let one market
-  win everything. Every saved map before the rule already split the goods but left the second market
-  2–5 hops further.
+  is at most 1 hop longer. Market loops **never pass Hideout or Fort**: a "fallback" through the
+  Navy's home is no fallback. The first version counted ties and base routes, and let one market win
+  everything. Every saved map before the rule already split the goods but left the second market 2–5
+  hops further.
 - **3+ exits, 2+ entries (2026-11-27):** every island offers a choice of 3+ lanes out (max 4 both
   ways). 3+ entries too was tried and made the map nearly full: ≥42 lanes on 14 islands against at
   most 36 corridors without crossings, so the maps sat on the crossing cap and broke on near misses
@@ -528,8 +553,8 @@ island counts to find roughly how few islands the wanted properties need.
 2. **Fillers become actions.** 7 of 14 islands are blank. As island actions get defined (Shipyard,
    Gaol, Pearl, …), give them roles, and likely their own rules (e.g. Pearl as a remote dead end).
 3. **Suits.** Done once, by hand-run script, for seed 114000: one exit per island carries two suits,
-   chosen so following one suit forever cycles through 4–5 islands (no ping-pong); re-lettered at
-   Bazaar and Shoals 2026-12-01 for fast loops. **Fold into the generator with the fast-loop rule**
+   chosen so following one suit forever cycles through 4–5 islands (no ping-pong); re-lettered at N
+   Market and Shoals 2026-12-01 for fast loops. **Fold into the generator with the fast-loop rule**
    (see Loop speed): every wind has a 2-card loop, spread across all three goods and both markets.
    The lane graph must offer the loops first: seed 114000 has only 4 candidate 2-card loops, all
    Sugar or Rum.

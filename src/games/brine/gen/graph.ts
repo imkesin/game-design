@@ -121,7 +121,7 @@ export class Ctx {
     return best
   }
 
-  /** Shortest resource → market → same resource loop that passes Hideaway or Port Royal on either leg (-1: none). */
+  /** Shortest resource → market → same resource loop that passes Hideout or Fort on either leg (-1: none). */
   loopViaBase(resource: number): number {
     const bases = [...this.of("hideaway"), ...this.of("portRoyal")]
     let best = -1
@@ -235,9 +235,9 @@ export interface GeneratedMap {
     hideawayToPortRoyal: number
     portRoyalToHideaway: number
     loops: Record<Resource, number>
-    /** Shortest loop through each market, in market order, never via Hideaway or Port Royal. */
+    /** Shortest loop through each market, in market order, never via Hideout or Fort. */
     marketLoops: Record<Resource, number[]>
-    /** Shortest such loop that passes through Hideaway or Port Royal. */
+    /** Shortest such loop that passes through Hideout or Fort. */
     viaBaseLoops: Record<Resource, number>
     /** Islands reachable within 1, 2, 3 moves from each side's base, never via the other side's base. */
     reach: { smugglers: number[]; navy: number[] }

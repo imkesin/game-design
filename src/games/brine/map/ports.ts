@@ -39,7 +39,7 @@ export const PINS: Partial<Record<string, { out?: Compass; in?: Compass; bend?: 
   "wharf>driftwood": { out: "w", in: "s" },
   "driftwood>sugar": { out: "nw", in: "s" },
   "saltmarsh>driftwood": { out: "s", in: "n" },
-  // Leaving east, the badge run met the fold before it cleared Wharf.
+  // Leaving east, the badge run met the fold before it cleared S Market.
   "wharf>shoals": { out: "ne", in: "w" },
   "spice>coral": { out: "nw", in: "e" },
   // Leaving west lengthens the lane to Saltmarsh.
@@ -61,8 +61,7 @@ const miss = (angle: number, c: Compass) => {
 }
 
 /** Whether a lane has a twin running the other way (a two-way pair). */
-export const isPair = ({ from, to }: { from: string; to: string }) =>
-  LANES.some((l) => l.from === to && l.to === from)
+export const isPair = ({ from, to }: { from: string; to: string }) => LANES.some((l) => l.from === to && l.to === from)
 
 /** The pinned port at `id` for its end of the corridor to `other`, from either lane's pin. */
 function pinAt(id: string, other: string, pair: boolean): Compass | undefined {

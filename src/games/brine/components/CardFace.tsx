@@ -79,7 +79,8 @@ const coin = css({
   borderStyle: "solid",
   display: "grid",
   placeItems: "center",
-  fontFamily: "Georgia, serif",
+  fontFamily: "Charter, 'Times New Roman', serif",
+  fontVariantNumeric: "lining-nums",
   fontWeight: 700,
   fontSize: "calc(4.5 * var(--u))",
   lineHeight: 1

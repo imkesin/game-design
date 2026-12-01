@@ -1,5 +1,5 @@
 /**
- * Bottom-up map design, step 1: the core triangle of Hideaway (smugglers' start), Port Royal (Navy's start)
+ * Bottom-up map design, step 1: the core triangle of Hideout (smugglers' start), Fort (Navy's start)
  * and the Rich Source, with plain stepping stones between them. Each variant is a candidate distance
  * in sails (one lane per round); the page draws them side by side to compare the tension. Lanes are
  * two-way and suit-less here: suits and one-way currents come once the distances are right.
@@ -19,7 +19,7 @@ export type Core = {
   lanes: readonly (readonly [string, string])[]
 }
 
-/** A straight line of islands from Hideaway to Port Royal, `before` stones, the source, then `after` stones. */
+/** A straight line of islands from Hideout to Fort, `before` stones, the source, then `after` stones. */
 function line(id: string, title: string, note: string, before: number, after: number): Core {
   const ids = [
     "hideaway",
@@ -48,14 +48,14 @@ export const CORES: readonly Core[] = [
   ),
   line(
     "navy1",
-    "2 from Hideaway, 1 from Port Royal",
+    "2 from Hideout, 1 from Fort",
     "The Navy can sit on it from round 1. Smugglers must lure it away or arrive in force.",
     1,
     0
   ),
   line(
     "smug1",
-    "1 from Hideaway, 2 from Port Royal",
+    "1 from Hideout, 2 from Fort",
     "Smugglers can grab it on round 1; the Navy arrives a round later. The fight is getting away with the cargo.",
     0,
     1

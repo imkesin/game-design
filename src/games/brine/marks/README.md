@@ -13,6 +13,20 @@ skull.svg   anchor.svg
 A file here replaces the built-in Lucide mark (Skull, Anchor); with no file, the built-in stays. A
 name that is none of the above is ignored, with a console warning.
 
+Other marks have no built-in and are drawn off the cards (map, mats, aids):
+
+```
+trade-exchange.svg   centre of each market island
+sugar.svg            Sugar (good; sugar cane)
+rum-barrel.svg       Rum (good)
+spices.svg           Spices (good)
+crew.svg             a crew member (meeple; copied from revival/marks/meeple.svg)
+repair.svg           repair a damage token (Docks)
+sails.svg            a sails level (Docks refit, mat track)
+weapons.svg          a weapon (Gull Rock; combat strength in the hull)
+smuggler-ship.svg    a smuggler's ship (Gull Rock: alone vs company)
+```
+
 ## What kind of SVG works
 
 - **Square `viewBox`.** Every corner mark sits in a 16mm paper circle; the file's square is drawn

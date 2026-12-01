@@ -5,8 +5,8 @@ import { SHEETS } from "~/shared/print/boards/sheets"
  * The archipelago on the 20×20in quad-fold, 1 SVG unit = 1mm, origin at the trim's top-left. Bridged
  * from generator seed 114000 (`gen/`): its lanes as found, islands nudged off the folds, scaled ×8/7.5 when the field grew, then snapped to whole inches; suits chosen
  * so following one suit forever cycles through 3–4 islands (never a ping-pong), and re-lettered at
- * Bazaar and Shoals (2026-12-01) so every wind has a 2-card trade loop with a double-wind card (N, E:
- * Sugar–Bazaar; S: Sugar–Wharf; W: Rum–Wharf) and Spice has a 3-card one (E, WW, NN via Wharf).
+ * N Market and Shoals (2026-12-01) so every wind has a 2-card trade loop with a double-wind card (N, E:
+ * Sugar–N Market; S: Sugar–S Market; W: Rum–S Market) and Spice has a 3-card one (E, WW, NN via S Market).
  *
  * Lanes are **directed**: each island lists its own exits, and A→B says nothing about B→A. Some lanes
  * are one-way: the wind only carries you that way. Invariants, checked below:
@@ -44,7 +44,18 @@ export const FIELD_AIR = 3
 
 export const ISLAND_R = 22
 
-export type Role = "hideaway" | "portRoyal" | "source" | "market" | "islet"
+export type Role =
+  | "hideaway"
+  | "portRoyal"
+  | "source"
+  | "market"
+  | "shipyard"
+  | "recruit"
+  | "armory"
+  | "salvage"
+  | "draw"
+  | "chartmaker"
+  | "islet"
 
 export type Island = { id: string; name: string; role: Role; x: number; y: number }
 
@@ -56,30 +67,36 @@ const at = (col: number, row: number) => ({ x: col * IN, y: row * IN })
 
 export const ISLANDS: readonly Island[] = [
   // NW
-  { id: "bazaar", name: "Bazaar", role: "market", ...at(7, 3) },
-  { id: "sugar", name: "Sugar Cay", role: "source", ...at(4, 5) },
+  { id: "bazaar", name: "N Market", role: "market", ...at(7, 3) },
+  { id: "sugar", name: "Sugar", role: "source", ...at(4, 5) },
   { id: "coral", name: "Coral Spit", role: "islet", ...at(8, 6) },
-  { id: "saltmarsh", name: "Saltmarsh", role: "islet", ...at(6, 8) },
+  { id: "saltmarsh", name: "Saltmarsh", role: "chartmaker", ...at(6, 8) },
   // NE
-  { id: "breakers", name: "Breakers", role: "islet", ...at(14, 3) },
-  { id: "spice", name: "Spice Key", role: "source", ...at(14, 6) },
-  { id: "rum", name: "Rum Cove", role: "source", ...at(12, 8) },
-  { id: "portRoyal", name: "Port Royal", role: "portRoyal", ...at(17, 8) },
+  { id: "breakers", name: "Breakers", role: "draw", ...at(14, 3) },
+  { id: "spice", name: "Spices", role: "source", ...at(14, 6) },
+  { id: "rum", name: "Rum", role: "source", ...at(12, 8) },
+  { id: "portRoyal", name: "Fort", role: "portRoyal", ...at(17, 8) },
   // SW
-  { id: "driftwood", name: "Driftwood", role: "islet", ...at(6, 12) },
-  { id: "hideaway", name: "Hideaway", role: "hideaway", ...at(3, 13) },
-  { id: "wharf", name: "Wharf", role: "market", ...at(8, 14) },
+  { id: "driftwood", name: "Driftwood", role: "recruit", ...at(6, 12) },
+  { id: "hideaway", name: "Hideout", role: "hideaway", ...at(3, 13) },
+  { id: "wharf", name: "S Market", role: "market", ...at(8, 14) },
   // SE
-  { id: "shoals", name: "Shoals", role: "islet", ...at(12, 13) },
-  { id: "gull", name: "Gull Rock", role: "islet", ...at(16, 14) },
-  { id: "reef", name: "Reef", role: "islet", ...at(12, 17) }
+  { id: "shoals", name: "Docks", role: "shipyard", ...at(12, 13) },
+  { id: "gull", name: "Gull Rock", role: "armory", ...at(16, 14) },
+  { id: "reef", name: "Reef", role: "salvage", ...at(12, 17) }
 ]
 
 export const ROLE_LABEL: Record<Role, string> = {
   hideaway: "Pirate home",
   portRoyal: "Navy home",
-  source: "Source",
-  market: "Market",
+  source: "",
+  market: "",
+  shipyard: "",
+  recruit: "",
+  armory: "",
+  salvage: "",
+  draw: "",
+  chartmaker: "",
   islet: ""
 }
 

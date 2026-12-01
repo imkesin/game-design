@@ -20,7 +20,7 @@ const BASE_HOPS = 3
 const EXITS = { min: 3, max: 4 }
 const BASE_MIN_EXITS = 3
 const ENTRIES = { min: 2, max: 4 }
-/** Islands each side should reach from its base within 2 and 3 moves (Smugglers never via Port Royal). */
+/** Islands each side should reach from its base within 2 and 3 moves (Smugglers never via Fort). */
 const REACH = { 2: 8, 3: 11 } as const
 /** Share of corridors that may be two-way pairs: cheaply up to `tolerated`, never beyond `max`. */
 const TWO_WAY = { tolerated: 0.25, max: 1 / 3 }
@@ -59,7 +59,7 @@ function middleOff(ctx: Ctx, base: number) {
   return (Math.max(0, y0 + quarter - y) + Math.max(0, y - (y1 - quarter))) / spacing(ctx.n)
 }
 
-/** Signed distance of island `k` from the Hideaway → Port Royal line, in island spacings (+: north). */
+/** Signed distance of island `k` from the Hideout → Fort line, in island spacings (+: north). */
 function northOfBaseLine(ctx: Ctx, k: number) {
   const [hx, hy] = ctx.point(ctx.of("hideaway")[0]!)
   const [fx, fy] = ctx.point(ctx.of("portRoyal")[0]!)
@@ -108,7 +108,7 @@ export const CONSTRAINTS: Constraint[] = [
   },
   {
     id: "base-exits",
-    label: `Hideaway and Port Royal each have ${BASE_MIN_EXITS}+ exits`,
+    label: `Hideout and Fort each have ${BASE_MIN_EXITS}+ exits`,
     kind: "rule",
     scope: "graph",
     weight: 100,
@@ -139,7 +139,7 @@ export const CONSTRAINTS: Constraint[] = [
   },
   {
     id: "B",
-    label: `Hideaway ↔ Port Royal shortest route is ${BASE_HOPS} hops, both ways`,
+    label: `Hideout ↔ Fort shortest route is ${BASE_HOPS} hops, both ways`,
     kind: "rule",
     scope: "graph",
     weight: 100,
@@ -151,7 +151,7 @@ export const CONSTRAINTS: Constraint[] = [
   },
   {
     id: "first-move-apart",
-    label: "no island is one move from both Hideaway and Port Royal (no clash on the first move)",
+    label: "no island is one move from both Hideout and Fort (no clash on the first move)",
     kind: "rule",
     scope: "graph",
     weight: 100,
@@ -165,7 +165,7 @@ export const CONSTRAINTS: Constraint[] = [
   },
   {
     id: "no-market-first",
-    label: "no market is one move from Hideaway or Port Royal (an empty hold makes it a dead first move)",
+    label: "no market is one move from Hideout or Fort (an empty hold makes it a dead first move)",
     kind: "rule",
     scope: "graph",
     weight: 100,
@@ -179,7 +179,7 @@ export const CONSTRAINTS: Constraint[] = [
   },
   {
     id: "no-spice-first",
-    label: "Spice is not one move from Hideaway (no Spice on turn 1)",
+    label: "Spice is not one move from Hideout (no Spice on turn 1)",
     kind: "rule",
     scope: "graph",
     weight: 100,
@@ -222,7 +222,7 @@ export const CONSTRAINTS: Constraint[] = [
   {
     id: "E-markets",
     label:
-      "both markets pull: each is strictly nearest for at least one good, and the other is at most 1 hop further (loops never via Hideaway or Port Royal)",
+      "both markets pull: each is strictly nearest for at least one good, and the other is at most 1 hop further (loops never via Hideout or Fort)",
     kind: "rule",
     scope: "graph",
     weight: 100,
@@ -253,7 +253,7 @@ export const CONSTRAINTS: Constraint[] = [
   },
   {
     id: "E-bases",
-    label: "every such loop through Hideaway or Port Royal is strictly longer (no equal base route)",
+    label: "every such loop through Hideout or Fort is strictly longer (no equal base route)",
     kind: "rule",
     scope: "graph",
     weight: 100,
@@ -276,7 +276,7 @@ export const CONSTRAINTS: Constraint[] = [
   },
   {
     id: "west-east",
-    label: "Hideaway is the westmost island, Port Royal the eastmost",
+    label: "Hideout is the westmost island, Fort the eastmost",
     kind: "rule",
     scope: "geometry",
     weight: 100,
@@ -295,7 +295,7 @@ export const CONSTRAINTS: Constraint[] = [
   },
   {
     id: "mid-height",
-    label: "Hideaway and Port Royal sit in the middle half of the map's height (not in corners)",
+    label: "Hideout and Fort sit in the middle half of the map's height (not in corners)",
     kind: "rule",
     scope: "geometry",
     weight: 100,
@@ -347,7 +347,7 @@ export const CONSTRAINTS: Constraint[] = [
   },
   {
     id: "markets-north-south",
-    label: "one market north of the Hideaway–Port Royal line, the other south",
+    label: "one market north of the Hideout–Fort line, the other south",
     kind: "wish",
     scope: "geometry",
     weight: 10,
@@ -359,9 +359,7 @@ export const CONSTRAINTS: Constraint[] = [
   },
   {
     id: "smuggler-reach",
-    label: `Smugglers reach ${REACH[2]}+ islands within 2 moves of Hideaway, ${
-      REACH[3]
-    }+ within 3 (not via Port Royal)`,
+    label: `Smugglers reach ${REACH[2]}+ islands within 2 moves of Hideout, ${REACH[3]}+ within 3 (not via Fort)`,
     kind: "wish",
     scope: "graph",
     weight: 3,
@@ -373,9 +371,7 @@ export const CONSTRAINTS: Constraint[] = [
   },
   {
     id: "navy-reach",
-    label: `the Navy reaches ${REACH[2]}+ islands within 2 moves of Port Royal, ${
-      REACH[3]
-    }+ within 3 (not via Hideaway)`,
+    label: `the Navy reaches ${REACH[2]}+ islands within 2 moves of Fort, ${REACH[3]}+ within 3 (not via Hideout)`,
     kind: "wish",
     scope: "graph",
     weight: 1,
@@ -387,7 +383,7 @@ export const CONSTRAINTS: Constraint[] = [
   },
   {
     id: "sugar-west",
-    label: "Sugar is in the West: western third of the map, and fewer moves from Hideaway than from Port Royal",
+    label: "Sugar is in the West: western third of the map, and fewer moves from Hideout than from Fort",
     kind: "wish",
     scope: "geometry",
     weight: 5,
@@ -404,7 +400,7 @@ export const CONSTRAINTS: Constraint[] = [
   },
   {
     id: "first-move-sugar",
-    label: "the only resource one move from Hideaway, if any, is Sugar",
+    label: "the only resource one move from Hideout, if any, is Sugar",
     kind: "wish",
     scope: "graph",
     weight: 10,

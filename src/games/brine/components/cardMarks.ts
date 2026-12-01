@@ -19,16 +19,23 @@ export const CORNER = { box: 16, well: 8 }
 const FILE_BOX = `${((CORNER.well * Math.SQRT2) / CORNER.box) * 100}%`
 
 /**
- * A dropped-in `marks/<name>.svg` as a mark. Black fills and strokes become `currentColor` so it takes
- * the card's ink; the file's other colours and stroke widths are kept.
+ * A dropped-in SVG's viewBox and inner markup. Black fills and strokes become `currentColor` so it
+ * takes the ink it's drawn in; the file's other colours and stroke widths are kept.
  */
+export function parseMarkFile(raw: string) {
+  return {
+    viewBox: VIEW_BOX.exec(raw)?.[1] ?? "0 0 24 24",
+    inner: raw
+      .replace(SVG_OPEN, "")
+      .replace(SVG_CLOSE, "")
+      .replace(BACKGROUND, "")
+      .replace(BLACK, "$1=\"currentColor\"")
+  }
+}
+
+/** A dropped-in `marks/<name>.svg` as a card mark. */
 function fileMark(raw: string): CardMark {
-  const viewBox = VIEW_BOX.exec(raw)?.[1] ?? "0 0 24 24"
-  const inner = raw
-    .replace(SVG_OPEN, "")
-    .replace(SVG_CLOSE, "")
-    .replace(BACKGROUND, "")
-    .replace(BLACK, "$1=\"currentColor\"")
+  const { viewBox, inner } = parseMarkFile(raw)
   return function FileMark({ color }) {
     return createElement("svg", {
       viewBox,
@@ -58,6 +65,25 @@ export const CARD_MARKS = {
   anchor: mark("anchor", Anchor)
 } as const
 
+/** Marks drawn outside card corners (map, mats, aids): required files, read straight from `marks/`. */
+export const MAP_MARKS = [
+  "trade-exchange",
+  "sugar",
+  "rum-barrel",
+  "spices",
+  "crew",
+  "repair",
+  "sails",
+  "weapons",
+  "smuggler-ship"
+] as const
+
+for (const name of MAP_MARKS) {
+  if (MARK_FILES[name] === undefined) console.warn(`brine/marks/${name}.svg is missing; nothing is drawn there`)
+}
+
 for (const name of Object.keys(MARK_FILES)) {
-  if (!(name in CARD_MARKS)) console.warn(`brine/marks/${name}.svg matches no mark; see marks/README.md`)
+  if (!(name in CARD_MARKS) && !(MAP_MARKS as readonly string[]).includes(name)) {
+    console.warn(`brine/marks/${name}.svg matches no mark; see marks/README.md`)
+  }
 }

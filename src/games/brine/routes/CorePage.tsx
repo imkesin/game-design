@@ -34,7 +34,7 @@ const panel = css({
 const title = css({ gridArea: "title", fontFamily: "Georgia, serif", fontWeight: 700, fontSize: "18px" })
 const note = css({ gridArea: "note", fontSize: "14px", lineHeight: 1.4 })
 
-const LABEL: Record<string, string> = { hideaway: "Hideaway", portRoyal: "Port Royal", source: "Rich Source" }
+const LABEL: Record<string, string> = { hideaway: "Hideout", portRoyal: "Fort", source: "Rich Source" }
 
 function NodeArt({ node, s, n }: { node: CoreNode; s: number | undefined; n: number | undefined }) {
   const x = PAD + node.col * STEP

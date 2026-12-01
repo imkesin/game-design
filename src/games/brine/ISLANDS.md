@@ -64,30 +64,57 @@ islands better.
 - **Smuggler action:** Sell.
 - **Build:** ?
 
-### Chartmaker (cards)
+### Saltmarsh: Chartmaker (2026-12-01)
 
-- The only card faucet: packet loss and intercepts drain hands every round.
-- **Smuggler action:** choose one:
-  - Gain 1 sail card (from ?).
-  - Upgrade 1 card in hand (stronger, with a side effect: ?). An upgraded card may look different:
-    the Navy no longer forges (2026-11-28), only backs must match.
+- **Smuggler action:** buy 1 card from the **card row** (more per visit: ?).
+- **Card row (off-map):** ~4 face-up cards in slots priced **1 · 2 · 3 · 4** (?). New cards enter at
+  the 4 end; when one is bought, those behind it slide toward the 1 end and a new card fills the 4.
+  A card nobody wants gets cheaper until it's a bargain, so the row finds prices for us.
+- **Playtest:** ignore printed card costs; the slot is the price. Note which cards go the moment
+  they appear (worth more) and which drift to 1 (worth less), then print real costs.
+- Sanity check for printed costs later: an ability fires ~1 round in 4 (~5 times a game); price ≈
+  half its expected payoff.
+- Breakers is the free, random faucet; the row sells choice and abilities.
 - **Build:** ?
 
-### ⚓ Shipyard
+### Docks: the shipyard (was Shoals, 2026-12-01)
 
 - **Smuggler action (OR):**
-  - Sell, or
-  - buy 1 ship upgrade (larger hull, … : list and prices ?).
+  - **Repair:** remove 1 damage token free, then 1 gold per extra token removed.
+  - **Refit:** pay the next Sails price on your mat (3/4/5/6/7) and move your sails marker up 1.
+- **Damage tokens** sit in hull squares like cargo and crew: they take room and, filling a column,
+  cost speed.
+- No ⚓ (selling moved to the markets). **Build:** ?
+
+### Gull Rock: arms dealer (2026-12-01)
+
+- **Smuggler action:** buy weapons, as many as you can afford: 2 gold each alone (?), 4 each (?) if
+  another smuggler is on the island. Prices rise with buyers. "Company" = other smugglers here when
+  you act (reveal order, so arriving first can mean buying alone; ?).
+- **Weapons** sit in hull squares like cargo, crew and damage, and add combat strength.
+- One lane from the Fort (its S lane): arming is risky.
 - **Build:** ?
 
-### Hideaway (Pirate home)
+### Reef: salvage (2026-12-01)
+
+- **Smuggler action:** alone, dive the wreck: gain 1 gold. With another smuggler here: nothing.
+  ("Company" timing: same open question as Gull Rock.)
+- **Build:** ?
+
+### Breakers: draw (2026-12-01)
+
+- **Smuggler action:** draw 2 Winds, keep 1, put the other in the deep sea. The deep sea never comes
+  back. Draw from where: a Wind supply deck (?), its size and refill (?).
+- **Build:** ?
+
+### Hideout (Pirate home)
 
 - Every smuggler starts here and retreats here after losing a fight. Home turf: smugglers win any
   fight here (DESIGN.md, Conflict).
 - **Smuggler action:** ?
 - **Build:** ?
 
-### Port Royal (Navy home)
+### Fort (Navy home)
 
 - The flagship starts here and retreats here after losing a fight. Home turf: the Navy wins any
   fight here.
@@ -97,9 +124,11 @@ islands better.
 - Risk: the Navy camps at home guarding it. Its revenue loop must pull it out to sea.
 - _Parked 2026-11-29:_ **Gaol** (captured crew jailed here, smugglers break them out).
 
-### Recruit (name ?)
+### Driftwood: recruit (2026-12-01)
 
-- **Smuggler action:** pay ? gold for 1 crew (strength or capacity).
+- **Smuggler action:** hire crew one at a time, as many as you can afford. Each costs 1 gold per
+  crew already aboard at that moment, so from 0 crew: 0, then 1, then 2 … (n hires from 0 cost
+  n(n−1)/2). Crew go in hull squares; each earns free goods at sources (see DESIGN.md, Crew).
 - **Build:** ?
 
 ## Candidates (not on the map yet)
@@ -108,7 +137,9 @@ _None yet: brainstorming card-play islands._
 
 ## Parked
 
-Rejected 2026-11-25: Treasure · Black market · Trade (face-to-face card swap) · Signal post
-(packet loses no card) · Retire (crew → Legitimacy).
+Rejected 2026-11-25: Treasure · Black market · Trade (face-to-face card swap) · Signal post (packet
+loses no card) · Retire (crew → Legitimacy).
 
-Pearl Island (first arrival each round takes 1 Pearl; dropped with Pearls 2026-11-25) · Moneylender · contracts · charts (wild card) · hideout cache · tavern rumours · bribe the harbour · careen (cull).
+Pearl Island (first arrival each round takes 1 Pearl; dropped with Pearls 2026-11-25) · Moneylender
+· contracts · charts (wild card) · hideout cache · tavern rumours · bribe the harbour · careen
+(cull).
