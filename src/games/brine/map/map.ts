@@ -4,10 +4,12 @@ import { SHEETS } from "~/shared/print/boards/sheets"
 /**
  * The archipelago on the 20×20in quad-fold, 1 SVG unit = 1mm, origin at the trim's top-left. Bridged
  * from generator seed 114000 (`gen/`): its lanes as found, islands nudged off the folds, scaled ×8/7.5 when the field grew, then snapped to whole inches; suits chosen
- * so following one suit forever cycles through 4–5 islands (never a ping-pong).
+ * so following one suit forever cycles through 3–4 islands (never a ping-pong), and re-lettered at
+ * Bazaar and Shoals (2026-12-01) so every wind has a 2-card trade loop with a double-wind card (N, E:
+ * Sugar–Bazaar; S: Sugar–Wharf; W: Rum–Wharf) and Spice has a 3-card one (E, WW, NN via Wharf).
  *
  * Lanes are **directed**: each island lists its own exits, and A→B says nothing about B→A. Some lanes
- * are one-way (currents). Invariants, checked below:
+ * are one-way: the wind only carries you that way. Invariants, checked below:
  *   - every island's exits cover each suit exactly once, so a suit card always sails somewhere;
  *   - every island can reach every other (strongly connected), so nobody is ever stranded.
  */
@@ -83,7 +85,7 @@ export const ROLE_LABEL: Record<Role, string> = {
 
 /** Each island's exits: destination id → the suits that sail that lane from here. */
 export const EXITS: Record<string, Record<string, readonly Suit[]>> = {
-  bazaar: { breakers: ["E"], saltmarsh: ["N"], coral: ["S", "W"] },
+  bazaar: { breakers: ["N", "E"], saltmarsh: ["S"], coral: ["W"] },
   sugar: { hideaway: ["E"], bazaar: ["N"], saltmarsh: ["S", "W"] },
   coral: { rum: ["E"], breakers: ["S"], saltmarsh: ["N", "W"] },
   saltmarsh: { rum: ["E"], wharf: ["S", "W"], driftwood: ["N"] },
@@ -94,7 +96,7 @@ export const EXITS: Record<string, Record<string, readonly Suit[]>> = {
   driftwood: { sugar: ["N", "E"], rum: ["W"], wharf: ["S"] },
   hideaway: { sugar: ["S"], reef: ["E"], driftwood: ["N", "W"] },
   wharf: { hideaway: ["S"], shoals: ["N", "E"], driftwood: ["W"] },
-  shoals: { spice: ["W"], gull: ["E", "S"], reef: ["N"] },
+  shoals: { spice: ["N", "W"], gull: ["E"], reef: ["S"] },
   gull: { portRoyal: ["S"], spice: ["N", "W"], reef: ["E"] },
   reef: { wharf: ["E", "S"], gull: ["N"], shoals: ["W"] }
 }

@@ -1,8 +1,8 @@
 import { type Suit, SUITS } from "~/games/brine/suits"
 
 /**
- * A sail card. In hand its wind moves you; once built into a tableau (followed orders) its ability
- * applies for the rest of the game. Starters have no cost.
+ * A sail card. In hand its wind moves you; once tucked into a tableau (followed orders, or the Anchor
+ * tuck) its ability fires whenever the round's orders are its wind. Starters have no cost.
  */
 export type Wind = { kind: "wind"; suit: Suit; name: string; cost?: number; ability?: string }
 
@@ -26,8 +26,11 @@ export const STARTER_POOL: readonly Card[] = SUITS.flatMap((suit) => times(4, st
 
 const SMUGGLERS = 2
 
-/** Placeholder: the real pile size is tuned to game length. 23 fills the print run's last sheet. */
-export const SKULL_PILE: readonly Card[] = times(23, { kind: "skull" })
+/**
+ * The clock (2026-12-01): 45 Skulls, at every player count. Minimum packets net −2 each, so about 22
+ * messages; with intercepts and padding, about 20 rounds.
+ */
+export const SKULL_PILE: readonly Card[] = times(45, { kind: "skull" })
 
 const navy = (card: Card): Card => ({ ...card, navy: true })
 
@@ -37,7 +40,7 @@ export const NAVY_STARTER: readonly Card[] = [
 ].map(navy)
 
 /** Placeholder market Winds, only to try the layout: short, medium and long names and abilities. */
-const MARKET_SAMPLES: readonly Wind[] = [
+export const MARKET_SAMPLES: readonly Wind[] = [
   { kind: "wind", suit: "E", name: "Deep Hold", cost: 2, ability: "+1 Hull." },
   { kind: "wind", suit: "S", name: "Rum Runner", cost: 3, ability: "Load 1 extra Rum free." },
   {

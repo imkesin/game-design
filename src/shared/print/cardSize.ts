@@ -8,6 +8,13 @@
 export const CARD_TRIM_W_MM = 63
 export const CARD_TRIM_H_MM = 88
 
+/**
+ * Outer size of a sleeved poker card (standard 66×91mm sleeves). Any card outline, slot or column on
+ * a board or mat is sized to this, never to trim, so sleeved cards fit.
+ */
+export const SLEEVE_W_MM = 66
+export const SLEEVE_H_MM = 91
+
 /** 6×4in landscape, for player aids. */
 export const AID_TRIM_W_MM = 152.4
 export const AID_TRIM_H_MM = 101.6
