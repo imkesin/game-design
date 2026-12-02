@@ -13,6 +13,11 @@ export default defineConfig({
       route: "/__hex-spec",
       specPath: path("./src/games/civil-service/map/hexSpec.json"),
       build: { script: path("./src/games/civil-service/map/build.ts"), tsx: path("./node_modules/.bin/tsx") }
+    }),
+    specSave({
+      name: "brine:hexmap-save",
+      route: "/__brine-hexmap",
+      specPath: path("./src/games/brine/hexmap/hexmap.json")
     })
   ],
   resolve: {

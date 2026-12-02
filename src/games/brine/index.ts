@@ -2,6 +2,8 @@ import type { Game } from "~/shared/game"
 import { CardsPrintPage } from "./routes/CardsPrintPage"
 import { CorePage } from "./routes/CorePage"
 import { GenPage } from "./routes/GenPage"
+import { HexMapPage } from "./routes/HexMapPage"
+import { HexPage } from "./routes/HexPage"
 import { MapPrintPage } from "./routes/MapPrintPage"
 import { MatPrintPage } from "./routes/MatPrintPage"
 import { PreviewPage } from "./routes/PreviewPage"
@@ -15,6 +17,8 @@ export const brine: Game = {
     "/": PreviewPage,
     "/core": CorePage,
     "/gen": GenPage,
+    "/hex": HexPage,
+    "/hexmap": HexMapPage,
     "/print/map": MapPrintPage,
     "/print/cards": CardsPrintPage,
     "/print/mats": MatPrintPage
