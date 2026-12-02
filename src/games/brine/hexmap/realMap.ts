@@ -1,4 +1,4 @@
-import { BOARD, CENTER, VERTICES } from "./lattice"
+import { BOARD_SIZE, CENTER, VERTICES } from "./lattice"
 import region from "./regions/indonesia-philippines.json"
 
 /**
@@ -26,7 +26,7 @@ const kmPerDegLon = (lat: number) => 111.32 * Math.cos((lat * Math.PI) / 180)
 
 /** Board mm per degree, each axis. */
 function scales(w: GeoWindow) {
-  const mmPerKm = BOARD.width / w.km
+  const mmPerKm = BOARD_SIZE / w.km
   return { kx: mmPerKm * kmPerDegLon(w.lat), ky: mmPerKm * KM_PER_DEG_LAT }
 }
 

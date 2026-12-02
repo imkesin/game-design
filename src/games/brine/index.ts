@@ -7,6 +7,7 @@ import { HexPage } from "./routes/HexPage"
 import { MapPrintPage } from "./routes/MapPrintPage"
 import { MatPrintPage } from "./routes/MatPrintPage"
 import { PreviewPage } from "./routes/PreviewPage"
+import { ZonesPrintPage } from "./routes/ZonesPrintPage"
 import { BRINE_THEME_ID } from "./theme"
 
 /** Many-vs-one Two Generals game. `/` previews map + card faces; `/print/map` is 4 Letter sheets (one quadrant each), `/print/cards` the card sheets, `/print/mats` the ship mats. */
@@ -21,6 +22,7 @@ export const brine: Game = {
     "/hexmap": HexMapPage,
     "/print/map": MapPrintPage,
     "/print/cards": CardsPrintPage,
-    "/print/mats": MatPrintPage
+    "/print/mats": MatPrintPage,
+    "/print/zones": ZonesPrintPage
   }
 }

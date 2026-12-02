@@ -1,13 +1,14 @@
 import { type PointerEvent, useEffect, useMemo, useRef, useState } from "react"
+import { GREY, ZoneMapArt } from "~/games/brine/components/ZoneMapArt"
 import { coastRings, ringsToPath } from "~/games/brine/hexmap/coast"
+import { GRIDS, type GridId } from "~/games/brine/hexmap/grids"
 import {
-  BOARD,
-  HEXES,
+  CENTER,
+  inFrame,
   latticeDistance,
-  type Merges,
   nearestVertex,
-  STEP,
   SHEET_SIZE,
+  STEP,
   SUBDIVISIONS,
   VERTEX_BY_KEY,
   vertexKey,
@@ -24,13 +25,13 @@ import {
 } from "~/games/brine/hexmap/realMap"
 import { type HexMapSpec, SAVED, savedLand } from "~/games/brine/hexmap/spec"
 import {
+  cellEdges,
+  cellKind,
+  drawnEdges,
+  edgeAt,
   clampOffset,
   type CornerOffsets,
   cornerPoint,
-  CORNERS,
-  hexEdges,
-  hexKind,
-  shapeAt,
   shapes as warpShapes,
   validAround
 } from "~/games/brine/hexmap/warp"
@@ -38,21 +39,21 @@ import type { Pt } from "~/shared/map/geometry"
 import { css } from "~/generated/styled-system/css"
 
 /**
- * Hex-board experiment editor. Paint land on the fine triangular lattice (each dot is a corner of the
- * small triangles that tile every hex); coastlines are traced from it. Hexes label themselves: sea,
- * coast (sailable), land (no water). Merge tool: click a clipped edge hex to cycle which neighbour it
- * joins. Real map: drag and scroll a window onto real coastlines (Indonesia + Philippines) until the
- * board looks right; switching to any other tool keeps it as painted land. Move corners: drag a hex
- * corner (up to half a hex radius) to bend its borders; alt-click puts it back. Save writes
- * `hexmap/hexmap.json` through the dev server.
+ * Zone-board experiment editor. One land map, painted as dots on a fine triangular lattice, with a
+ * zone grid over it: hexes or squares, each with its own dissolved borders and corner moves. Coastlines are
+ * traced from the dots; cells label themselves sea, coast (sailable) or land (no water). Dissolve
+ * edges: click a border between two zones to hide it (click again to restore). Real map: drag and scroll a window
+ * onto real coastlines (Indonesia + Philippines); switching to any other tool keeps it as painted
+ * land. Move corners: drag a corner to bend its borders (frame corners slide along the frame);
+ * alt-click puts it back. Save writes `hexmap/hexmap.json` through the dev server.
  */
 
-type Tool = "land" | "sea" | "merge" | "corners" | "real"
+type Tool = "land" | "sea" | "dissolve" | "corners" | "real"
 
 const TOOL_NAMES: Record<Tool, string> = {
   land: "Paint land",
   sea: "Paint sea",
-  merge: "Merge slivers",
+  dissolve: "Dissolve edges",
   corners: "Move corners",
   real: "Real map"
 }
@@ -66,7 +67,8 @@ function zoomAt(w: GeoWindow, p: Pt, factor: number): GeoWindow {
 }
 
 const STATUS_KEY = "brine:hexmap-save-status"
-const GREY = { dark: "#4d4d4d", mid: "#737373", light: "#a3a3a3", faint: "#d4d4d4" }
+/** A typical token, for scale. */
+const DISC_DIAMETER = 16
 
 const page = css({
   minHeight: "100vh",
@@ -114,25 +116,40 @@ function readStatus() {
   }
 }
 
+type Layouts = Record<GridId, { dissolved: ReadonlySet<string>; offsets: CornerOffsets }>
+
+const savedLayouts = (): Layouts => ({
+  hex: { dissolved: new Set(SAVED.layouts.hex.dissolved), offsets: SAVED.layouts.hex.corners },
+  square: { dissolved: new Set(SAVED.layouts.square.dissolved), offsets: SAVED.layouts.square.corners }
+})
+
 export function HexMapPage() {
   const [land, setLand] = useState<Set<string>>(() => savedLand(SAVED) ?? new Set())
-  const [merges, setMerges] = useState<Merges>(SAVED.merges)
-  const [offsets, setOffsets] = useState<CornerOffsets>(SAVED.corners ?? {})
+  const [gridId, setGridId] = useState<GridId>(SAVED.grid)
+  const [layouts, setLayouts] = useState<Layouts>(savedLayouts)
   const [tool, setTool] = useState<Tool>("land")
   const [brush, setBrush] = useState(1)
   const [showDots, setShowDots] = useState(true)
   const [hover, setHover] = useState<[number, number] | null>(null)
   const [status, setStatus] = useState<string | null>(readStatus)
-  const [geo, setGeo] = useState<GeoWindow>(PRESETS[0]!.window)
+  const [geo, setGeo] = useState<GeoWindow>(SAVED.real ?? PRESETS[0]!.window)
+  const [showDisc, setShowDisc] = useState(true)
+  const [disc, setDisc] = useState<Pt>(CENTER)
+
+  const grid = GRIDS[gridId]
+  const { frame } = grid
+  const { dissolved, offsets } = layouts[gridId]
+  const setOffsets = (next: CornerOffsets) => setLayouts((l) => ({ ...l, [gridId]: { ...l[gridId], offsets: next } }))
 
   const svg = useRef<SVGSVGElement>(null)
   const painting = useRef<"land" | "sea" | null>(null)
   const dragging = useRef<{ from: Pt; window: GeoWindow } | null>(null)
   const moving = useRef<{ key: string; from: Pt; start: readonly [number, number] } | null>(null)
-  const undo = useRef<{ land: Set<string>; merges: Merges; offsets: CornerOffsets }[]>([])
+  const discDrag = useRef<{ from: Pt; start: Pt } | null>(null)
+  const undo = useRef<{ land: Set<string>; layouts: Layouts }[]>([])
 
   const snapshot = () => {
-    undo.current.push({ land, merges, offsets })
+    undo.current.push({ land, layouts })
     if (undo.current.length > 100) undo.current.shift()
   }
 
@@ -143,8 +160,7 @@ export function HexMapPage() {
         if (last === undefined) return
         e.preventDefault()
         setLand(last.land)
-        setMerges(last.merges)
-        setOffsets(last.offsets)
+        setLayouts(last.layouts)
       }
     }
     window.addEventListener("keydown", onKey)
@@ -171,11 +187,12 @@ export function HexMapPage() {
   const shown = realLand ?? land
 
   const coast = useMemo(() => ringsToPath(coastRings(shown)), [shown])
-  const shapes = useMemo(() => warpShapes(offsets), [offsets])
-  const kinds = useMemo(() => new Map([...shapes].map(([k, shape]) => [k, hexKind(shape, shown)])), [shapes, shown])
-  const edges = useMemo(() => hexEdges(shapes, merges), [shapes, merges])
+  const shapes = useMemo(() => warpShapes(grid, offsets), [grid, offsets])
+  const kinds = useMemo(() => new Map([...shapes].map(([k, shape]) => [k, cellKind(shape, shown)])), [shapes, shown])
+  const allEdges = useMemo(() => cellEdges(shapes), [shapes])
+  const edges = useMemo(() => drawnEdges(allEdges, dissolved), [allEdges, dissolved])
 
-  const onBoard = VERTICES.filter((v) => v.onBoard)
+  const onBoard = VERTICES.filter((v) => inFrame(v.p, frame))
   const landShare = onBoard.filter((v) => shown.has(v.key)).length / onBoard.length
   const counts = { sea: 0, coast: 0, land: 0 }
   for (const kind of kinds.values()) counts[kind]++
@@ -203,22 +220,27 @@ export function HexMapPage() {
     })
   }
 
-  const cycleMerge = (p: Pt) => {
-    const hex = shapeAt(shapes, p)?.hex
-    if (hex === undefined || hex.fraction > 0.999) return
+  /** Click a border between two zones to hide it; click again to bring it back. */
+  const toggleEdge = (p: Pt) => {
+    const edge = edgeAt(allEdges, p, 6)
+    if (edge === undefined) return
     snapshot()
-    setMerges((prev) => {
-      const options = [undefined, ...hex.neighbours]
-      const next = options[(options.indexOf(prev[hex.key]) + 1) % options.length]
-      const { [hex.key]: _, ...rest } = prev
-      return next === undefined ? rest : { ...rest, [hex.key]: next }
-    })
+    const next = new Set(dissolved)
+    if (next.has(edge.key)) next.delete(edge.key)
+    else next.add(edge.key)
+    setLayouts((l) => ({ ...l, [gridId]: { ...l[gridId], dissolved: next } }))
   }
 
   const onDown = (e: PointerEvent<SVGSVGElement>) => {
     const p = toBoard(e)
     if (p === null) return
-    if (tool === "merge") return cycleMerge(p)
+    // The scale disc sits above every tool: grab it wherever it is.
+    if (showDisc && Math.hypot(p[0] - disc[0], p[1] - disc[1]) <= DISC_DIAMETER / 2 + 2) {
+      e.currentTarget.setPointerCapture(e.pointerId)
+      discDrag.current = { from: p, start: disc }
+      return
+    }
+    if (tool === "dissolve") return toggleEdge(p)
     if (tool === "corners") return grabCorner(e, p)
     e.currentTarget.setPointerCapture(e.pointerId)
     if (tool === "real") {
@@ -233,14 +255,22 @@ export function HexMapPage() {
   const onMove = (e: PointerEvent<SVGSVGElement>) => {
     const p = toBoard(e)
     if (p === null) return
+    const held = discDrag.current
+    if (held !== null) {
+      setDisc([held.start[0] + p[0] - held.from[0], held.start[1] + p[1] - held.from[1]])
+      return
+    }
     const corner = moving.current
     if (corner !== null) {
       const next = {
         ...offsets,
-        [corner.key]: clampOffset([corner.start[0] + p[0] - corner.from[0], corner.start[1] + p[1] - corner.from[1]])
+        [corner.key]: clampOffset(grid, corner.key, [
+          corner.start[0] + p[0] - corner.from[0],
+          corner.start[1] + p[1] - corner.from[1]
+        ])
       }
-      // A move that would fold or collapse a hex is refused; the corner stays at its last good spot.
-      if (validAround(corner.key, next)) setOffsets(next)
+      // A move that would fold or collapse a cell is refused; the corner stays at its last good spot.
+      if (validAround(grid, corner.key, next)) setOffsets(next)
       return
     }
     const drag = dragging.current
@@ -258,8 +288,9 @@ export function HexMapPage() {
   const grabCorner = (e: PointerEvent<SVGSVGElement>, p: Pt) => {
     let best: string | null = null
     let bestD = 8
-    for (const c of CORNERS) {
-      const q = cornerPoint(c.key, offsets)
+    for (const c of grid.corners) {
+      if (c.slide === "fixed") continue
+      const q = cornerPoint(grid, c.key, offsets)
       const d = Math.hypot(q[0] - p[0], q[1] - p[1])
       if (d < bestD) [best, bestD] = [c.key, d]
     }
@@ -284,17 +315,23 @@ export function HexMapPage() {
   }
 
   const save = async () => {
-    const spec: HexMapSpec = {
-      version: 1,
-      subdivisions: SUBDIVISIONS,
-      // What's on screen, so saving with the real map still open keeps its land.
-      land: [...shown].sort(),
-      merges,
-      corners: Object.fromEntries(
-        Object.entries(offsets)
+    const corners = (o: CornerOffsets): Record<string, [number, number]> =>
+      Object.fromEntries(
+        Object.entries(o)
           .filter(([, [dx, dy]]) => Math.hypot(dx, dy) > 0.05)
           .map(([k, [dx, dy]]) => [k, [Math.round(dx * 10) / 10, Math.round(dy * 10) / 10]])
       )
+    const spec: HexMapSpec = {
+      version: 2,
+      subdivisions: SUBDIVISIONS,
+      // What's on screen, so saving with the real map still open keeps its land.
+      land: [...shown].sort(),
+      grid: gridId,
+      layouts: {
+        hex: { dissolved: [...layouts.hex.dissolved].sort(), corners: corners(layouts.hex.offsets) },
+        square: { dissolved: [...layouts.square.dissolved].sort(), corners: corners(layouts.square.offsets) }
+      },
+      real: geo
     }
     const report = (message: string) => {
       try {
@@ -316,7 +353,7 @@ export function HexMapPage() {
     }
   }
 
-  const brushDots = hover === null || tool === "merge" || tool === "corners" || tool === "real"
+  const brushDots = hover === null || tool === "dissolve" || tool === "corners" || tool === "real"
     ? []
     : VERTICES.filter((v) => latticeDistance(v.i - hover[0], v.j - hover[1]) <= brush)
 
@@ -324,6 +361,19 @@ export function HexMapPage() {
   return (
     <div className={page}>
       <nav className={toolbar}>
+        <label className={group}>
+          Grid
+          <select
+            className={input}
+            style={{ width: "auto" }}
+            value={gridId}
+            onChange={(e) => {
+              setGridId(e.target.value as GridId)
+            }}
+          >
+            {(Object.keys(GRIDS) as GridId[]).map((g) => <option key={g} value={g}>{GRIDS[g].name}</option>)}
+          </select>
+        </label>
         <div className={group}>
           {(Object.keys(TOOL_NAMES) as Tool[]).map((t) => (
             <button key={t} type="button" className={`${button} ${tool === t ? active : ""}`} onClick={() => selectTool(t)}>
@@ -368,9 +418,13 @@ export function HexMapPage() {
           <input type="checkbox" checked={showDots} onChange={(e) => setShowDots(e.target.checked)} />
           Dots
         </label>
+        <label className={group}>
+          <input type="checkbox" checked={showDisc} onChange={(e) => setShowDisc(e.target.checked)} />
+          {DISC_DIAMETER}mm disc
+        </label>
         <button type="button" className={button} onClick={() => void save()}>Save</button>
         <span>
-          {Math.round(landShare * 100)}% land · {counts.sea} sea · {counts.coast} coast · {counts.land} land hexes
+          {Math.round(landShare * 100)}% land · {counts.sea} sea · {counts.coast} coast · {counts.land} land cells
           {status !== null && ` · ${status}`}
         </span>
       </nav>
@@ -389,36 +443,11 @@ export function HexMapPage() {
           painting.current = null
           dragging.current = null
           moving.current = null
+          discDrag.current = null
         }}
         onPointerLeave={() => setHover(null)}
       >
-        <defs>
-          <clipPath id="hexmap-board">
-            <rect x={BOARD.x} y={BOARD.y} width={BOARD.width} height={BOARD.height} />
-          </clipPath>
-          {/* Sea: rows of dashes, every other row shifted half a dash, like a chart's water lines. */}
-          <pattern id="hexmap-sea" patternUnits="userSpaceOnUse" width={16} height={6}>
-            <line x1={0} y1={1.5} x2={16} y2={1.5} stroke={GREY.light} strokeWidth={0.35} strokeDasharray="6 2" />
-            <line
-              x1={0}
-              y1={4.5}
-              x2={16}
-              y2={4.5}
-              stroke={GREY.light}
-              strokeWidth={0.35}
-              strokeDasharray="6 2"
-              strokeDashoffset={4}
-            />
-          </pattern>
-        </defs>
-        {/* Hexes are a sea-only idea: drawn under the land, which hides them. */}
-        <g clipPath="url(#hexmap-board)">
-          <rect x={BOARD.x} y={BOARD.y} width={BOARD.width} height={BOARD.height} fill="url(#hexmap-sea)" />
-          {edges.map(([a, b], k) => (
-            <line key={k} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={GREY.mid} strokeWidth={0.6} />
-          ))}
-          <path d={coast} fill="white" fillRule="evenodd" stroke={GREY.dark} strokeWidth={0.8} strokeLinejoin="round" />
-        </g>
+        <ZoneMapArt id="hexmap" coast={coast} edges={edges} frame={frame} />
         {tool === "real" && (
           <path
             d={REGION_PATH}
@@ -437,38 +466,21 @@ export function HexMapPage() {
         {showDots && (
           <g pointerEvents="none" clipPath="url(#hexmap-board)">
             {VERTICES.filter((v) => shown.has(v.key)).map((v) => (
-              <circle key={v.key} cx={v.p[0]} cy={v.p[1]} r={0.9} fill={GREY.dark} />
+              <circle key={v.key} cx={v.p[0]} cy={v.p[1]} r={0.7} fill={GREY.faint} />
             ))}
           </g>
         )}
-        {Object.entries(merges).map(([from, to]) => {
-          const [a, b] = [shapes.get(from), shapes.get(to)]
-          if (a === undefined || b === undefined) return null
-          const c = centroid(a.clipped)
-          const t = centroid(b.corners)
-          return (
-            <g key={from} pointerEvents="none" stroke={GREY.dark} strokeWidth={1}>
-              <line x1={c[0]} y1={c[1]} x2={(c[0] + t[0]) / 2} y2={(c[1] + t[1]) / 2} />
-              <circle cx={c[0]} cy={c[1]} r={1.5} fill={GREY.dark} />
-            </g>
-          )
-        })}
-        {tool === "merge" && HEXES.filter((h) => h.fraction <= 0.999).map((h) => (
-          <polygon
-            key={h.key}
-            points={shapes.get(h.key)!.clipped.join(" ")}
-            fill="none"
-            stroke={GREY.dark}
-            strokeWidth={0.8}
-            strokeDasharray="3 2"
-            pointerEvents="none"
-          />
-        ))}
-        <rect x={BOARD.x} y={BOARD.y} width={BOARD.width} height={BOARD.height} fill="none" stroke={GREY.dark} strokeWidth={0.8} />
+        {tool === "dissolve" && (
+          <g pointerEvents="none" stroke={GREY.dark} strokeWidth={0.8} strokeDasharray="2 2" clipPath="url(#hexmap-board)">
+            {allEdges.filter((e) => dissolved.has(e.key)).map((e) => (
+              <line key={e.key} x1={e.a[0]} y1={e.a[1]} x2={e.b[0]} y2={e.b[1]} />
+            ))}
+          </g>
+        )}
         {tool === "corners" && (
           <g pointerEvents="none">
-            {CORNERS.map((c) => {
-              const [x, y] = cornerPoint(c.key, offsets)
+            {grid.corners.filter((c) => c.slide !== "fixed").map((c) => {
+              const [x, y] = cornerPoint(grid, c.key, offsets)
               const moved = offsets[c.key] !== undefined
               return (
                 <g key={c.key}>
@@ -479,6 +491,17 @@ export function HexMapPage() {
             })}
           </g>
         )}
+        {showDisc && (
+          <circle
+            cx={disc[0]}
+            cy={disc[1]}
+            r={DISC_DIAMETER / 2}
+            fill={GREY.mid}
+            stroke={GREY.dark}
+            strokeWidth={0.6}
+            pointerEvents="none"
+          />
+        )}
         <g pointerEvents="none" clipPath="url(#hexmap-board)">
           {brushDots.map((v) => (
             <circle key={v.key} cx={v.p[0]} cy={v.p[1]} r={STEP * 0.45} fill="none" stroke={GREY.dark} strokeWidth={0.5} />
@@ -487,9 +510,4 @@ export function HexMapPage() {
       </svg>
     </div>
   )
-}
-
-function centroid(ring: readonly Pt[]): Pt {
-  const n = ring.length
-  return [ring.reduce((s, p) => s + p[0], 0) / n, ring.reduce((s, p) => s + p[1], 0) / n]
 }
