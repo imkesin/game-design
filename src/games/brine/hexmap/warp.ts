@@ -29,7 +29,7 @@ export function clampOffset(grid: Grid, key: string, [dx, dy]: Offset): Offset {
 
 export type Shape = { cell: Cell; corners: Pt[]; clipped: Pt[]; vertices: string[] }
 
-function inside([x, y]: Pt, poly: readonly Pt[]) {
+export function inside([x, y]: Pt, poly: readonly Pt[]) {
   let c = false
   for (let k = 0; k < poly.length; k++) {
     const [x1, y1] = poly[k]!
@@ -39,7 +39,7 @@ function inside([x, y]: Pt, poly: readonly Pt[]) {
   return c
 }
 
-function distanceToSegment([x, y]: Pt, [x1, y1]: Pt, [x2, y2]: Pt) {
+export function distanceToSegment([x, y]: Pt, [x1, y1]: Pt, [x2, y2]: Pt) {
   const [dx, dy] = [x2 - x1, y2 - y1]
   const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy || 1)))
   return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy))
@@ -54,7 +54,12 @@ export function shapes(grid: Grid, offsets: CornerOffsets): Map<string, Shape> {
     const corners = cell.cornerKeys.map((k) => cornerPoint(grid, k, offsets))
     const xs = corners.map((c) => c[0])
     const ys = corners.map((c) => c[1])
-    const [x0, x1, y0, y1] = [Math.min(...xs) - STEP, Math.max(...xs) + STEP, Math.min(...ys) - STEP, Math.max(...ys) + STEP]
+    const [x0, x1, y0, y1] = [
+      Math.min(...xs) - STEP,
+      Math.max(...xs) + STEP,
+      Math.min(...ys) - STEP,
+      Math.max(...ys) + STEP
+    ]
     const vertices = onBoard
       .filter(({ p }) => p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1)
       .filter(({ p }) => inside(p, corners) || nearRim(p, corners))
