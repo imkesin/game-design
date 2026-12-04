@@ -79,11 +79,8 @@ islands better.
 
 ### Docks: the shipyard (was Shoals, 2026-12-01)
 
-- **Smuggler action (OR):**
-  - **Repair:** remove 1 damage token free, then 1 gold per extra token removed.
-  - **Refit:** pay the next Sails price on your mat (3/4/5/6/7) and move your sails marker up 1.
-- **Damage tokens** sit in hull squares like cargo and crew: they take room and, filling a column,
-  cost speed.
+- **Smuggler action:** **refit:** pay the next sail price (?) and move your cylinder up 1.
+- _No damage in v0 (2026-12-04):_ Repair (remove damage tokens) is gone, so the Docks only refit.
 - No ⚓ (selling moved to the markets). **Build:** ?
 
 ### Gull Rock: arms dealer (2026-12-01)
@@ -91,7 +88,9 @@ islands better.
 - **Smuggler action:** buy weapons, as many as you can afford: 2 gold each alone (?), 4 each (?) if
   another smuggler is on the island. Prices rise with buyers. "Company" = other smugglers here when
   you act (reveal order, so arriving first can mean buying alone; ?).
-- **Weapons** sit in hull squares like cargo, crew and damage, and add combat strength.
+- **Weapons** sit in hull squares like cargo and crew, and add combat strength.
+- _Open (2026-12-04):_ smugglers never fight now (DESIGN.md, Conflict), so weapons do nothing.
+  Repurpose Gull Rock or drop it.
 - One lane from the Fort (its S lane): arming is risky.
 - **Build:** ?
 
@@ -109,15 +108,14 @@ islands better.
 
 ### Hideout (Pirate home)
 
-- Every smuggler starts here and retreats here after losing a fight. Home turf: smugglers win any
-  fight here (DESIGN.md, Conflict).
+- Every smuggler starts here. No home turf: the Navy can chase here too. A captured ship restarts at
+  a home base (?); several non-adjacent ones may fix the spawn trap (DESIGN.md, Conflict).
 - **Smuggler action:** ?
 - **Build:** ?
 
 ### Fort (Navy home)
 
-- The flagship starts here and retreats here after losing a fight. Home turf: the Navy wins any
-  fight here.
+- The flagship starts here. No home turf needed: smugglers never attack.
 - **Smuggler action (raid, only while the Navy is away):** buy Legitimacy: pay ? gold per step
   (pooled by smugglers here?). The only direct gold → Legitimacy, in the Crown's own den. Gold may
   already cap raids; if not, cap Legitimacy per round (DESIGN.md, Homes and raids).

@@ -10,10 +10,28 @@ cement its Authority over the same islands, so it can tax their commerce.
 
 Each round, one smuggler sends orders to another in a face-down packet padded with Skulls. The Navy
 may intercept it and the sea loses part of it, so orders don't always arrive. Talk is open, but the
-Navy hears every word. Then everyone sails, and smugglers who meet the Navy fight.
+Navy hears every word. Then everyone sails, and the Navy chases one smuggler it catches up with:
+smugglers never fight back, and only speed gets them away.
 
 Legitimacy and Authority race toward one shared centre space; the first to reach it wins. The Skull
 pile is the clock: if it runs out, the Navy wins (?).
+
+## The board
+
+The board is a grid of sea zones around islands. A **zone** is one body of water inside the printed
+borders; your ship is always in exactly one. Winds are directions: N is up the board.
+
+- **Buildings** stand on islands, each touching one zone.
+- **Start:** each smuggler in any zone touching Hideout, the Navy in any zone touching Fort.
+
+## Your ship
+
+Your mat's arc is a number line, counted from 0 at its left end.
+
+- **Sail level:** your tall cylinder stands on one dot (3 to 10). Everyone starts on 3.
+- **Hold:** cargo cubes go in the squares on ticks 1–9, only on ticks below your cylinder.
+- **Speed** = your cylinder's number − the furthest tick holding any cube (0 if your hold is empty).
+  A part-filled stack still counts.
 
 ## Round
 
@@ -21,8 +39,8 @@ The **active smuggler** holds the active marker. Discards go to **the deep sea**
 
 ### 1. Sailing selection
 
-1. **Pick a receiver.** The active smuggler picks another smuggler on a **different island**. If
-   every smuggler is on the same island, there is no message this round: skip to step 3.
+1. **Pick a receiver.** The active smuggler picks another smuggler in a **different zone**. If every
+   smuggler is in the same zone, there is no message this round: skip to step 3.
 2. **Build the packet.** Take 3+ Skulls from the pile and add exactly 1 Wind from your hand (the
    orders; never the Anchor). Shuffle them face-down and hand the packet to the receiver.
 3. **Smugglers commit.** Every smuggler except the receiver, the sender included, plays one sail
@@ -43,16 +61,23 @@ The **active smuggler** holds the active marker. Discards go to **the deep sea**
    column of their tableau during their own turn below, before or after sailing.
 3. **Sail in order:** the active smuggler first, then round the table, the Navy included. On your
    turn:
-   - **Wind:** sail the lane out of your island marked with that wind, then take the destination
-     island's action.
+   - **Wind:** move 1 zone that way. If that side is shut, follow its hint arrow instead (no arrow:
+     stay put, ?). Then take the action of one building touching your new zone, your choice.
    - **Anchor:** stay put; tuck 1 played Wind into your tableau; take the rest of your played pile
-     back to hand. No island action.
-   - **Skull** (a followed packet card): hold; no move, no action. +1 deadliness.
-   - **Lurk:** if the Navy is already on the island you arrive at, take no action.
+     back to hand. No action.
+   - **Skull** (a followed packet card): hold; no move, no action. More: TBD.
+   - **Lurk:** if the Navy is already in the zone you arrive in, take no action.
 
-### 3. Fight
+### 3. Chase
 
-If the Navy's island also holds smugglers after everyone has sailed, they fight. (Section to come.)
+If any smugglers end the round where the Navy is:
+
+1. The Navy picks **one** of them to chase. The others are left alone.
+2. If the target's speed beats the Navy's speed (?), it escapes and stays put.
+3. If not, it jettisons its furthest stack, then the next, until its speed beats the Navy's. The
+   Navy may haul jettisoned cubes into its own hold (?); the rest go back to the supply.
+4. If its hold is empty and it still isn't faster, it's **captured**: the Navy takes prisoners (?),
+   and the ship restarts in a zone touching Hideout (?).
 
 ### 4. End of round
 

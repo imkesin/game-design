@@ -117,9 +117,9 @@ function look(card: Card): Look {
     case "wind":
       return { name: card.name, cost: card.cost, ability: card.ability }
     case "skull":
-      return { name: "Skull", ability: "+1 Deadliness." }
+      return { name: "Skull", ability: "Hold: no move, no action. More: TBD." }
     case "anchor":
-      return { name: "Anchor", ability: "Stay put. Tuck 1 played Wind. Return the rest to hand. No island action." }
+      return { name: "Anchor", ability: "Stay put. Tuck 1 played Wind. Return the rest to hand. No action." }
   }
 }
 
