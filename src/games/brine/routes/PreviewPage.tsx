@@ -1,11 +1,11 @@
-import { type CSSProperties, useState } from "react"
+import type { CSSProperties } from "react"
 import { type Card, FACES, MARKET_SAMPLES } from "~/games/brine/cards/decks"
 import { CardFace } from "~/games/brine/components/CardFace"
-import { MapArt } from "~/games/brine/components/MapArt"
 import { MatTableau } from "~/games/brine/components/MatTableau"
-import { DEFAULT_LANE_STYLE, type LaneStyle } from "~/games/brine/map/laneStyle"
-import { SHEET } from "~/games/brine/map/map"
+import { savedZoneArt, ZoneMapArt } from "~/games/brine/components/ZoneMapArt"
 import { css } from "~/generated/styled-system/css"
+
+/** The game at a glance: the zone board at true size, a ship mat with a tucked tableau, every card face. */
 
 const page = css({
   minHeight: "100vh",
@@ -17,7 +17,7 @@ const page = css({
   background: "#404040"
 })
 
-// Sticky, so the experiment switches stay in reach while comparing parts of the true-size board.
+// Sticky, so the links stay in reach anywhere on the true-size board.
 const links = css({
   gridArea: "links",
   position: "sticky",
@@ -32,12 +32,9 @@ const links = css({
   color: "#e5e5e5",
   fontSize: "14px"
 })
-const select = css({ background: "#404040", color: "#e5e5e5", border: "1px solid #525252", borderRadius: "4px" })
-
-const GAPS = [0, 2, 3, 5]
 const link = css({ color: "#e5e5e5", textDecoration: "underline" })
 
-const mapBox = css({ gridArea: "map", flex: "none" })
+const mapBox = css({ gridArea: "map", flex: "none", background: "white" })
 const matBox = css({ gridArea: "mat", padding: "16px", background: "#d4d4d4" })
 
 const [, RUM_RUNNER, WRIT] = MARKET_SAMPLES as [Card, Card, Card]
@@ -49,8 +46,6 @@ const DEMO_TABLEAU = {
   S: [RUM_RUNNER, { ...RUM_RUNNER, name: "Rum Runner II" }],
   W: [WRIT]
 } as const
-const toggle = css({ display: "flex", gap: "6px", alignItems: "center" })
-
 const cards = css({
   gridArea: "cards",
   display: "grid",
@@ -61,36 +56,22 @@ const cards = css({
 })
 
 export function PreviewPage() {
-  const [guides, setGuides] = useState(true)
-  const [style, setStyle] = useState<LaneStyle>(DEFAULT_LANE_STYLE)
-  const { bleed, width, height } = SHEET
+  const art = savedZoneArt()
+  const { x, y, width, height } = art.frame
   return (
     <div className={page}>
       <nav className={links}>
-        <a className={link} href="/brine/print/map">Print map (4 sheets)</a>
+        <a className={link} href="/brine/map">Edit map</a>
+        <a className={link} href="/brine/print/map">Print map (12 tiles)</a>
         <a className={link} href="/brine/print/cards">Print cards</a>
         <a className={link} href="/brine/print/mats">Print mats</a>
-        <label className={toggle}>
-          <input type="checkbox" checked={guides} onChange={(e) => setGuides(e.target.checked)} />
-          Folds, field + ports
-        </label>
-        <label className={toggle}>
-          End gap
-          <select
-            className={select}
-            value={style.gap}
-            onChange={(e) => setStyle({ gap: Number(e.target.value) })}
-          >
-            {GAPS.map((gap) => <option key={gap} value={gap}>{gap}mm</option>)}
-          </select>
-        </label>
       </nav>
       <svg
         className={mapBox}
-        viewBox={`${-bleed} ${-bleed} ${width + 2 * bleed} ${height + 2 * bleed}`}
-        style={{ width: `${width + 2 * bleed}mm`, height: `${height + 2 * bleed}mm` }}
+        viewBox={`${x} ${y} ${width} ${height}`}
+        style={{ width: `${width}mm`, height: `${height}mm` }}
       >
-        <MapArt guides={guides} style={style} />
+        <ZoneMapArt id="preview" {...art} />
       </svg>
       <div className={matBox} style={{ "--u": "1mm" } as CSSProperties}>
         <MatTableau tableau={DEMO_TABLEAU} />

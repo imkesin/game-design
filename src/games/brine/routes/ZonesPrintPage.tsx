@@ -1,9 +1,9 @@
 import { savedZoneArt, ZoneMapArt } from "~/games/brine/components/ZoneMapArt"
-import { BOARD_SIZE, IN } from "~/games/brine/hexmap/lattice"
+import { BOARD_SIZE, IN } from "~/games/brine/map/lattice"
 import { css } from "~/generated/styled-system/css"
 
 /**
- * The saved zone map (`/brine/hexmap`) for home printing: the board cut into 8×6in tiles, 3 across
+ * The saved zone map (`/brine/map`) for home printing: the board cut into 8×6in tiles, 3 across
  * and 4 down for the 24in board, one per US Letter landscape page in reading order. The margins
  * (1.5in sides, 1.25in top and bottom) clear any home printer's unprintable edge. Pure art and a cut
  * line; cut on the lines and butt the tiles together.

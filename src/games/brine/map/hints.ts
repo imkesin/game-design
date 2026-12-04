@@ -1,5 +1,4 @@
 import { pairKey, polygonCentroid, type Pt } from "~/shared/map/geometry"
-import type { Grid, GridId } from "./grids"
 import { CENTER, type Frame, nearestVertex, STEP, VERTEX_BY_KEY, vertexKey } from "./lattice"
 import type { Hint } from "./spec"
 import { distanceToSegment, type Edge, inside, type Shape } from "./warp"
@@ -11,32 +10,26 @@ import { type Zone, zoneOfDot } from "./zones"
  * the compass direction from the cell's centre out through that side, snapped to the grid's winds.
  */
 
-/** Each grid's winds, as compass angles (counter-clockwise from east, y up). */
-const WINDS: Record<GridId, readonly { wind: string; angle: number }[]> = {
-  square: [{ wind: "E", angle: 0 }, { wind: "N", angle: 90 }, { wind: "W", angle: 180 }, { wind: "S", angle: 270 }],
-  hex: [
-    { wind: "E", angle: 0 },
-    { wind: "NE", angle: 60 },
-    { wind: "NW", angle: 120 },
-    { wind: "W", angle: 180 },
-    { wind: "SW", angle: 240 },
-    { wind: "SE", angle: 300 }
-  ]
-}
+/** The winds, as compass angles (counter-clockwise from east, y up). */
+const WINDS = [
+  { wind: "E", angle: 0 },
+  { wind: "N", angle: 90 },
+  { wind: "W", angle: 180 },
+  { wind: "S", angle: 270 }
+] as const
 
 const centre = (shape: Shape) => polygonCentroid(shape.clipped.length >= 3 ? shape.clipped : shape.corners)
 
-function windToward(grid: Grid, from: Pt, to: Pt) {
+function windToward(from: Pt, to: Pt) {
   const angle = (Math.atan2(from[1] - to[1], to[0] - from[0]) * 180) / Math.PI
   const off = (a: number) => Math.abs(((angle - a + 540) % 360) - 180)
-  return WINDS[grid.id].reduce((a, b) => (off(b.angle) < off(a.angle) ? b : a)).wind
+  return WINDS.reduce<(typeof WINDS)[number]>((a, b) => (off(b.angle) < off(a.angle) ? b : a), WINDS[0]).wind
 }
 
 export type Side = { cell: string; wind: string; a: Pt; b: Pt }
 
 /** The drawn side of the cell under `p` nearest to it: dissolved borders are inside a zone, not sides. */
 export function sideAt(
-  grid: Grid,
   shapes: ReadonlyMap<string, Shape>,
   dissolved: ReadonlySet<string>,
   p: Pt
@@ -52,7 +45,7 @@ export function sideAt(
     const d = distanceToSegment(p, a, b)
     if (d < bestD) {
       bestD = d
-      best = { cell: cell.key, wind: windToward(grid, centre(shape), [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]), a, b }
+      best = { cell: cell.key, wind: windToward(centre(shape), [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]), a, b }
     }
   })
   return best

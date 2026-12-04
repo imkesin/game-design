@@ -1,4 +1,4 @@
-import { island, ISLANDS, type Lane, LANES } from "~/games/brine/map/map"
+import { island, ISLANDS, type Lane, LANES } from "~/games/brine/archive/map/map"
 
 /**
  * Every lane leaves and arrives at one of 8 fixed compass ports on its islands' rims, square to the

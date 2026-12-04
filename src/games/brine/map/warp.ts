@@ -3,7 +3,7 @@ import type { Cell, Grid } from "./grids"
 import { clipToFrame, inFrame, STEP, VERTICES } from "./lattice"
 
 /**
- * Hand-warped zone grids: every cell corner (shared by up to 3 hexes or 4 squares) can be dragged off
+ * The hand-warped zone grid: every cell corner (shared by up to 4 squares) can be dragged off
  * its regular spot, at most the grid's maxShift; corners on the frame slide along it. Adjacency never
  * changes, so each cell keeps its neighbours and the winds still mean the same neighbour. Land doesn't
  * move: a cell's dots are whichever land-lattice dots fall inside its warped outline, or within half a

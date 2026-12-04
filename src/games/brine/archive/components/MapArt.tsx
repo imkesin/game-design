@@ -1,9 +1,6 @@
 import { Hammer, type LucideIcon, Sailboat } from "lucide-react"
 import { useLayoutEffect, useRef, useState } from "react"
-import { COLOR } from "~/games/brine/colors"
-import { parseMarkFile } from "~/games/brine/components/cardMarks"
-import { SuitShape } from "~/games/brine/components/SuitShape"
-import { DEFAULT_LANE_STYLE, type LaneStyle } from "~/games/brine/map/laneStyle"
+import { DEFAULT_LANE_STYLE, type LaneStyle } from "~/games/brine/archive/map/laneStyle"
 import {
   FIELD,
   FIELD_AIR,
@@ -17,8 +14,11 @@ import {
   type Role,
   ROLE_LABEL,
   SHEET
-} from "~/games/brine/map/map"
-import { COMPASS, type Compass, compassVec, isPair, laneKey, PINS, portsOf } from "~/games/brine/map/ports"
+} from "~/games/brine/archive/map/map"
+import { COMPASS, type Compass, compassVec, isPair, laneKey, PINS, portsOf } from "~/games/brine/archive/map/ports"
+import { COLOR } from "~/games/brine/colors"
+import { parseMarkFile } from "~/games/brine/components/cardMarks"
+import { SuitShape } from "~/games/brine/components/SuitShape"
 import { MARK_FILES } from "~/games/brine/marks"
 import type { Suit } from "~/games/brine/suits"
 import { FONT } from "~/games/brine/type"

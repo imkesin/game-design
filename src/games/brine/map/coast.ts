@@ -1,11 +1,11 @@
-import { type Pt, pointKey, round, stitch } from "~/shared/map/geometry"
+import { pointKey, type Pt, round, stitch } from "~/shared/map/geometry"
 import { RANGE, VERTEX_NEIGHBOURS, vertexKey, vertexPoint } from "./lattice"
 
 /**
  * Coastlines from painted lattice vertices: marching triangles over a lightly smoothed field, then
  * Chaikin rounding. The field weights a vertex's own paint above its neighbours' (0.6 vs 0.4), so it
  * never crosses the 0.5 threshold against its paint: every land vertex stays inside land, every sea
- * vertex in water, and a hex's label always agrees with the art.
+ * vertex in water, and a cell's label always agrees with the art.
  */
 
 const THRESHOLD = 0.5

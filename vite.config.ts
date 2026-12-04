@@ -15,9 +15,9 @@ export default defineConfig({
       build: { script: path("./src/games/civil-service/map/build.ts"), tsx: path("./node_modules/.bin/tsx") }
     }),
     specSave({
-      name: "brine:hexmap-save",
-      route: "/__brine-hexmap",
-      specPath: path("./src/games/brine/hexmap/hexmap.json")
+      name: "brine:map-save",
+      route: "/__brine-map",
+      specPath: path("./src/games/brine/map/map.json")
     })
   ],
   resolve: {

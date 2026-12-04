@@ -1,5 +1,5 @@
 """
-Clips Natural Earth land (public domain) to a lon/lat box for the hex-map editor's real-map mode.
+Clips Natural Earth land (public domain) to a lon/lat box for the map editor's real-map mode.
 
 Download ne_10m_land.geojson and ne_10m_minor_islands.geojson from
 https://github.com/nvkelso/natural-earth-vector/tree/master/geojson, then:

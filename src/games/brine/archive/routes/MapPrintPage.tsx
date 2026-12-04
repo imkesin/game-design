@@ -1,5 +1,5 @@
-import { MapArt } from "~/games/brine/components/MapArt"
-import { FOLD, IN, PANEL_FIELD } from "~/games/brine/map/map"
+import { MapArt } from "~/games/brine/archive/components/MapArt"
+import { FOLD, IN, PANEL_FIELD } from "~/games/brine/archive/map/map"
 import { css } from "~/generated/styled-system/css"
 
 /**

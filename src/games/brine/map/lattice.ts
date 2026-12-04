@@ -1,10 +1,10 @@
 import { type Pt, round } from "~/shared/map/geometry"
 
 /**
- * The land lattice for the zone-board experiment (2026-12-02): land is painted on a fine triangular
- * lattice of dots, independent of the zone grid laid over it (hexes or squares, see `grids.ts`). The
- * lattice is sized so a ZONE-wide pointy-top hex splits exactly into 6 equilateral triangles, each into
- * SUBDIVISIONS² more, so on the undistorted hex grid every hex corner and border lands on dots.
+ * The land lattice for the zone board (2026-12-02): land is painted on a fine triangular lattice of
+ * dots, independent of the square zone grid laid over it (`grids.ts`). Its spacing dates from the
+ * retired hex grid (a ZONE-wide pointy-top hex split into 6 triangles, each into SUBDIVISIONS² more);
+ * keep it, since saved land is stored as lattice dots and a new spacing would drop it.
  *
  * Lattice basis: `a` points down-right at 30° (SVG y runs down), `b` straight down; both one STEP
  * long, 60° apart.
@@ -13,17 +13,15 @@ import { type Pt, round } from "~/shared/map/geometry"
 const SQ3 = Math.sqrt(3)
 export const IN = 25.4
 
-/** A zone's size: a square's side, a hex's flat-to-flat width (2026-12-02: 3in → 4in, for room to play). */
+/** A zone square's side (2026-12-02: 3in → 4in, for room to play). */
 export const ZONE = 4 * IN
 /** The board: 6 zones across. */
 export const BOARD_SIZE = 6 * ZONE
 /** The drawing area: the board plus an inch all round (no longer a print trim; see ZonesPrintPage). */
 export const SHEET_SIZE = BOARD_SIZE + 2 * IN
 
-export const HEX_WIDTH = ZONE
-export const HEX_R = HEX_WIDTH / SQ3
 export const SUBDIVISIONS = 4
-export const STEP = HEX_R / SUBDIVISIONS
+export const STEP = ZONE / SQ3 / SUBDIVISIONS
 export const CENTER: Pt = [SHEET_SIZE / 2, SHEET_SIZE / 2]
 
 export type Frame = { x: number; y: number; width: number; height: number }

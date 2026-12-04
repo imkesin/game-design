@@ -1,6 +1,6 @@
 import { useState } from "react"
-import { MapArt } from "~/games/brine/components/MapArt"
-import { FIELD, IN, ISLANDS, SHEET } from "~/games/brine/map/map"
+import { MapArt } from "~/games/brine/archive/components/MapArt"
+import { FIELD, IN, ISLANDS, SHEET } from "~/games/brine/archive/map/map"
 import { css } from "~/generated/styled-system/css"
 
 /**
@@ -190,7 +190,12 @@ export function HexPage() {
       >
         {cells.map((c, i) =>
           islandsPer.has(i) && (
-            <polygon key={`fill-${i}`} points={cellPoints(c, f, orientation, shape)} fill="#a3a3a3" fillOpacity={0.35} />
+            <polygon
+              key={`fill-${i}`}
+              points={cellPoints(c, f, orientation, shape)}
+              fill="#a3a3a3"
+              fillOpacity={0.35}
+            />
           )
         )}
         {showMap && (

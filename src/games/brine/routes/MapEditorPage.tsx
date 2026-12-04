@@ -1,9 +1,9 @@
 import { type PointerEvent, useEffect, useMemo, useRef, useState } from "react"
 import { GREY, ZoneMapArt } from "~/games/brine/components/ZoneMapArt"
-import { BUILDING_GRID, onBuilding, overlapping, snapBuilding } from "~/games/brine/hexmap/buildings"
-import { coastRings, ringsToPath } from "~/games/brine/hexmap/coast"
-import { type GridId, GRIDS } from "~/games/brine/hexmap/grids"
-import { ANY_WIND, cellAt, HINT, placeHints, type Side, sideAt } from "~/games/brine/hexmap/hints"
+import { BUILDING_GRID, onBuilding, overlapping, snapBuilding } from "~/games/brine/map/buildings"
+import { coastRings, ringsToPath } from "~/games/brine/map/coast"
+import { GRID } from "~/games/brine/map/grids"
+import { ANY_WIND, cellAt, HINT, placeHints, type Side, sideAt } from "~/games/brine/map/hints"
 import {
   CENTER,
   inFrame,
@@ -16,17 +16,9 @@ import {
   vertexKey,
   VERTICES,
   ZONE
-} from "~/games/brine/hexmap/lattice"
-import {
-  geoDelta,
-  geoMatrix,
-  type GeoWindow,
-  PRESETS,
-  rasterize,
-  REGION_PATH,
-  toGeo
-} from "~/games/brine/hexmap/realMap"
-import { type HexMapSpec, type Hint, SAVED, savedLand } from "~/games/brine/hexmap/spec"
+} from "~/games/brine/map/lattice"
+import { geoDelta, geoMatrix, type GeoWindow, PRESETS, rasterize, REGION_PATH, toGeo } from "~/games/brine/map/realMap"
+import { type Hint, type MapSpec, SAVED, savedLand } from "~/games/brine/map/spec"
 import {
   cellEdges,
   cellKind,
@@ -37,22 +29,20 @@ import {
   edgeAt,
   shapes as warpShapes,
   validAround
-} from "~/games/brine/hexmap/warp"
-import { seaZones, zoneAt, zoneOfDot } from "~/games/brine/hexmap/zones"
+} from "~/games/brine/map/warp"
+import { seaZones, zoneAt, zoneOfDot } from "~/games/brine/map/zones"
 import { css } from "~/generated/styled-system/css"
 import type { Pt } from "~/shared/map/geometry"
 
 /**
- * Zone-board experiment editor. One land map, painted as dots on a fine triangular lattice, with a
- * zone grid over it: hexes or squares, each with its own dissolved borders and corner moves. Coastlines are
- * traced from the dots; cells label themselves sea, coast (sailable) or land (no water). Dissolve
+ * Zone board editor. One land map, painted as dots on a fine triangular lattice, with the square zone
+ * grid over it (dissolved borders, corner moves). Coastlines are traced from the dots; cells label themselves sea, coast (sailable) or land (no water). Dissolve
  * edges: click a border between two zones to hide it (click again to restore). Real map: drag and scroll a window
  * onto real coastlines (Indonesia + Philippines); switching to any other tool keeps it as painted
  * land. Move corners: drag a corner to bend its borders (frame corners slide along the frame);
  * alt-click puts it back. Direction hints: click a zone near a shut side (that picks the wind), then
  * click the zone it should sail to; drag a mark to move it, alt-click to delete it. Numbers label the
- * sea zones for talking about them (editor only). Save writes `hexmap/hexmap.json` through the dev
- * server.
+ * sea zones for talking about them (editor only). Save writes `map/map.json` through the dev server.
  */
 
 type Tool = "land" | "sea" | "dissolve" | "corners" | "hints" | "buildings" | "real"
@@ -83,7 +73,7 @@ function zoomAt(w: GeoWindow, p: Pt, factor: number): GeoWindow {
   return { ...next, lon: next.lon + lon - lon2, lat: next.lat + lat - lat2 }
 }
 
-const STATUS_KEY = "brine:hexmap-save-status"
+const STATUS_KEY = "brine:map-save-status"
 
 const page = css({
   minHeight: "100vh",
@@ -138,19 +128,16 @@ function readStatus() {
 }
 
 type Layout = { dissolved: ReadonlySet<string>; offsets: CornerOffsets; hints: readonly Hint[] }
-type Layouts = Record<GridId, Layout>
 
-const savedLayout = (id: GridId): Layout => ({
-  dissolved: new Set(SAVED.layouts[id].dissolved),
-  offsets: SAVED.layouts[id].corners,
-  hints: SAVED.layouts[id].hints
+const savedLayout = (): Layout => ({
+  dissolved: new Set(SAVED.layout.dissolved),
+  offsets: SAVED.layout.corners,
+  hints: SAVED.layout.hints
 })
-const savedLayouts = (): Layouts => ({ hex: savedLayout("hex"), square: savedLayout("square") })
 
-export function HexMapPage() {
+export function MapEditorPage() {
   const [land, setLand] = useState<Set<string>>(() => savedLand(SAVED) ?? new Set())
-  const [gridId, setGridId] = useState<GridId>(SAVED.grid)
-  const [layouts, setLayouts] = useState<Layouts>(savedLayouts)
+  const [layout, setLayout] = useState<Layout>(savedLayout)
   const [tool, setTool] = useState<Tool>("land")
   const [brush, setBrush] = useState(1)
   const [showDots, setShowDots] = useState(true)
@@ -166,11 +153,11 @@ export function HexMapPage() {
   const [pending, setPending] = useState<(Side & { zone: number; dot: string }) | null>(null)
   const [pointer, setPointer] = useState<Pt | null>(null)
 
-  const grid = GRIDS[gridId]
+  const grid = GRID
   const { frame } = grid
-  const { dissolved, offsets, hints } = layouts[gridId]
-  const setOffsets = (next: CornerOffsets) => setLayouts((l) => ({ ...l, [gridId]: { ...l[gridId], offsets: next } }))
-  const setHints = (next: readonly Hint[]) => setLayouts((l) => ({ ...l, [gridId]: { ...l[gridId], hints: next } }))
+  const { dissolved, offsets, hints } = layout
+  const setOffsets = (next: CornerOffsets) => setLayout((l) => ({ ...l, offsets: next }))
+  const setHints = (next: readonly Hint[]) => setLayout((l) => ({ ...l, hints: next }))
 
   const svg = useRef<SVGSVGElement>(null)
   const painting = useRef<"land" | "sea" | null>(null)
@@ -178,10 +165,10 @@ export function HexMapPage() {
   const moving = useRef<{ key: string; from: Pt; start: readonly [number, number] } | null>(null)
   const hintDrag = useRef<{ index: number; from: Pt; start: Pt } | null>(null)
   const buildingDrag = useRef<{ index: number; from: Pt; start: Pt } | null>(null)
-  const undo = useRef<{ land: Set<string>; layouts: Layouts; buildings: readonly Pt[] }[]>([])
+  const undo = useRef<{ land: Set<string>; layout: Layout; buildings: readonly Pt[] }[]>([])
 
   const snapshot = () => {
-    undo.current.push({ land, layouts, buildings })
+    undo.current.push({ land, layout, buildings })
     if (undo.current.length > 100) undo.current.shift()
   }
 
@@ -193,7 +180,7 @@ export function HexMapPage() {
         if (last === undefined) return
         e.preventDefault()
         setLand(last.land)
-        setLayouts(last.layouts)
+        setLayout(last.layout)
         setBuildings(last.buildings)
       }
     }
@@ -240,7 +227,7 @@ export function HexMapPage() {
     hints
   ])
   const hoverSide = tool === "hints" && pending === null && pointer !== null
-    ? sideAt(grid, shapes, dissolved, pointer)
+    ? sideAt(shapes, dissolved, pointer)
     : undefined
 
   const onBoard = VERTICES.filter((v) => inFrame(v.p, frame))
@@ -279,7 +266,7 @@ export function HexMapPage() {
     const next = new Set(dissolved)
     if (next.has(edge.key)) next.delete(edge.key)
     else next.add(edge.key)
-    setLayouts((l) => ({ ...l, [gridId]: { ...l[gridId], dissolved: next } }))
+    setLayout((l) => ({ ...l, dissolved: next }))
   }
 
   const onDown = (e: PointerEvent<SVGSVGElement>) => {
@@ -387,7 +374,7 @@ export function HexMapPage() {
     const cell = cellAt(shapes, p)?.cell.key
     const zone = zoneAt(zones, cell, p)
     if (pending === null) {
-      const side = sideAt(grid, shapes, dissolved, p)
+      const side = sideAt(shapes, dissolved, p)
       if (side === undefined || zone === undefined) return
       // Shift: a dead end, where every wind sails to the target.
       const wind = e.shiftKey ? ANY_WIND : side.wind
@@ -442,19 +429,13 @@ export function HexMapPage() {
     const round = (n: number) => Math.round(n * 10) / 10
     const savedHints = (list: readonly Hint[]): Hint[] =>
       list.map(({ at, ...h }) => (at === undefined ? h : { ...h, at: [round(at[0]), round(at[1])] }))
-    const layout = (l: Layout) => ({
-      dissolved: [...l.dissolved].sort(),
-      corners: corners(l.offsets),
-      hints: savedHints(l.hints)
-    })
-    const spec: HexMapSpec = {
-      version: 2,
+    const spec: MapSpec = {
+      version: 3,
       subdivisions: SUBDIVISIONS,
       zone: ZONE,
       // What's on screen, so saving with the real map still open keeps its land.
       land: [...shown].sort(),
-      grid: gridId,
-      layouts: { hex: layout(layouts.hex), square: layout(layouts.square) },
+      layout: { dissolved: [...dissolved].sort(), corners: corners(offsets), hints: savedHints(hints) },
       real: geo,
       buildings: buildings.map(([x, y]) => [round(x - CENTER[0]), round(y - CENTER[1])])
     }
@@ -466,7 +447,7 @@ export function HexMapPage() {
     }
     setStatus("Saving…")
     try {
-      const response = await fetch("/__brine-hexmap", {
+      const response = await fetch("/__brine-map", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(spec)
@@ -486,20 +467,6 @@ export function HexMapPage() {
   return (
     <div className={page}>
       <nav className={toolbar}>
-        <label className={group}>
-          Grid
-          <select
-            className={input}
-            style={{ width: "auto" }}
-            value={gridId}
-            onChange={(e) => {
-              setGridId(e.target.value as GridId)
-              setPending(null)
-            }}
-          >
-            {(Object.keys(GRIDS) as GridId[]).map((g) => <option key={g} value={g}>{GRIDS[g].name}</option>)}
-          </select>
-        </label>
         <div className={group}>
           {(Object.keys(TOOL_NAMES) as Tool[]).map((t) => (
             <button
@@ -588,7 +555,7 @@ export function HexMapPage() {
         }}
       >
         <ZoneMapArt
-          id="hexmap"
+          id="map"
           coast={coast}
           edges={edges}
           frame={frame}
@@ -611,7 +578,7 @@ export function HexMapPage() {
           <line x1={0} y1={height / 2} x2={width} y2={height / 2} />
         </g>
         {showDots && (
-          <g pointerEvents="none" clipPath="url(#hexmap-board)">
+          <g pointerEvents="none" clipPath="url(#map-board)">
             {VERTICES.filter((v) => shown.has(v.key)).map((v) => (
               <circle key={v.key} cx={v.p[0]} cy={v.p[1]} r={0.7} fill={GREY.faint} />
             ))}
@@ -630,7 +597,7 @@ export function HexMapPage() {
             stroke={GREY.dark}
             strokeWidth={0.8}
             strokeDasharray="2 2"
-            clipPath="url(#hexmap-board)"
+            clipPath="url(#map-board)"
           >
             {allEdges.filter((e) => dissolved.has(e.key)).map((e) => (
               <line key={e.key} x1={e.a[0]} y1={e.a[1]} x2={e.b[0]} y2={e.b[1]} />
@@ -711,7 +678,7 @@ export function HexMapPage() {
             </g>
           )
         )}
-        <g pointerEvents="none" clipPath="url(#hexmap-board)">
+        <g pointerEvents="none" clipPath="url(#map-board)">
           {brushDots.map((v) => (
             <circle
               key={v.key}

@@ -1,11 +1,11 @@
-import { BUILDING } from "~/games/brine/hexmap/buildings"
-import { coastRings, ringsToPath } from "~/games/brine/hexmap/coast"
-import { GRIDS } from "~/games/brine/hexmap/grids"
-import { ANY_WIND, HINT, type HintMarkAt, placeHints } from "~/games/brine/hexmap/hints"
-import { CENTER, type Frame, SHEET_SIZE } from "~/games/brine/hexmap/lattice"
-import { SAVED, savedLand } from "~/games/brine/hexmap/spec"
-import { cellEdges, drawnEdges, shapes } from "~/games/brine/hexmap/warp"
-import { seaZones } from "~/games/brine/hexmap/zones"
+import { BUILDING } from "~/games/brine/map/buildings"
+import { coastRings, ringsToPath } from "~/games/brine/map/coast"
+import { GRID } from "~/games/brine/map/grids"
+import { ANY_WIND, HINT, type HintMarkAt, placeHints } from "~/games/brine/map/hints"
+import { CENTER, type Frame, SHEET_SIZE } from "~/games/brine/map/lattice"
+import { SAVED, savedLand } from "~/games/brine/map/spec"
+import { cellEdges, drawnEdges, shapes } from "~/games/brine/map/warp"
+import { seaZones } from "~/games/brine/map/zones"
 import type { Pt } from "~/shared/map/geometry"
 
 /**
@@ -138,10 +138,10 @@ export function ZoneMapArt(
   )
 }
 
-/** The saved map (`hexmap/hexmap.json`) as art inputs: its land, on its last-shown grid. */
+/** The saved map (`map/map.json`) as art inputs. */
 export function savedZoneArt() {
-  const grid = GRIDS[SAVED.grid]
-  const layout = SAVED.layouts[SAVED.grid]
+  const grid = GRID
+  const layout = SAVED.layout
   const land = savedLand(SAVED) ?? new Set<string>()
   const coast = ringsToPath(coastRings(land))
   const dissolved = new Set(layout.dissolved)

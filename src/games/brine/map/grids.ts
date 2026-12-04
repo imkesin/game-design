@@ -1,25 +1,11 @@
 import { type Pt, ringArea } from "~/shared/map/geometry"
-import {
-  BOARD_SIZE,
-  CENTER,
-  clipToFrame,
-  type Frame,
-  HEX_R,
-  HEX_WIDTH,
-  SQUARE_FRAME,
-  SUBDIVISIONS,
-  vertexKey,
-  vertexPoint,
-  ZONE
-} from "./lattice"
+import { BOARD_SIZE, clipToFrame, type Frame, SQUARE_FRAME, ZONE } from "./lattice"
 
 /**
- * Zone grids laid over the land: ZONE-wide pointy-top hexes (6 winds: NE NW SE SW E W) or ZONE squares
- * (4 winds: N E S W). Either way a cell is a polygon of shared corners, so corners can be dragged
- * (`warp.ts`) without changing who neighbours whom.
+ * The zone grid laid over the land: ZONE squares, 4 winds (N E S W). A cell is a polygon of shared
+ * corners, so corners can be dragged (`warp.ts`) without changing who neighbours whom. (Hexes were
+ * tried alongside and dropped, 2026-12-04.)
  */
-
-export type GridId = "hex" | "square"
 
 export type Cell = {
   key: string
@@ -41,8 +27,6 @@ export type Corner = {
 }
 
 export type Grid = {
-  id: GridId
-  name: string
   frame: Frame
   cellArea: number
   /** How far a corner may leave home, in mm. */
@@ -54,8 +38,6 @@ export type Grid = {
 }
 
 function build(
-  id: GridId,
-  name: string,
   frame: Frame,
   cellArea: number,
   maxShift: number,
@@ -83,8 +65,6 @@ function build(
   const keys = new Set(cells.map((c) => c.key))
   for (const cell of cells) cell.neighbours = cell.neighbours.filter((k) => keys.has(k))
   return {
-    id,
-    name,
     frame,
     cellArea,
     maxShift,
@@ -102,42 +82,8 @@ function slideOf([x, y]: Pt, f: Frame): Corner["slide"] {
   return onX && onY ? "fixed" : onX ? "y" : onY ? "x" : "free"
 }
 
-/**
- * Hexes: the board's width, with the top and bottom edges on the points of the rows beyond (5 radii from the
- * centre row), so no row pokes in as a sliver of a tip. Hex (q, r) is centred on lattice vertex
- * q·(2N, −N) + r·(N, N); its corners are lattice vertices N steps out.
- */
-export const HEX_GRID: Grid = (() => {
-  const n = SUBDIVISIONS
-  const frame: Frame = {
-    x: CENTER[0] - BOARD_SIZE / 2,
-    y: CENTER[1] - 5 * HEX_R,
-    width: BOARD_SIZE,
-    height: 10 * HEX_R
-  }
-  const cornerOffsets = [[0, -n], [n, -n], [n, 0], [0, n], [-n, n], [-n, 0]] as const
-  const axial = [[1, -1], [1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1]] as const
-  const span = Math.ceil(BOARD_SIZE / HEX_WIDTH) + 1
-  const raw = []
-  for (let q = -span * 2; q <= span * 2; q++) {
-    for (let r = -span; r <= span; r++) {
-      const [ci, cj] = [2 * n * q + n * r, -n * q + n * r]
-      raw.push({
-        key: `${q},${r}`,
-        center: vertexPoint(ci, cj),
-        corners: cornerOffsets.map(([di, dj]) => ({
-          key: vertexKey(ci + di, cj + dj),
-          home: vertexPoint(ci + di, cj + dj)
-        })),
-        neighbourKeys: axial.map(([dq, dr]) => `${q + dq},${r + dr}`)
-      })
-    }
-  }
-  return build("hex", "Hex", frame, (Math.sqrt(3) / 2) * HEX_WIDTH ** 2, HEX_R / 2, raw)
-})()
-
-/** Squares: 6×6 filling the board square, so tile cuts at whole zones run along grid lines. */
-export const SQUARE_GRID: Grid = (() => {
+/** 6×6 squares filling the board square, so tile cuts at whole zones run along grid lines. */
+export const GRID: Grid = (() => {
   const side = ZONE
   const n = Math.round(BOARD_SIZE / side)
   const f = SQUARE_FRAME
@@ -156,7 +102,5 @@ export const SQUARE_GRID: Grid = (() => {
       })
     }
   }
-  return build("square", "Square", f, side * side, (side / Math.SQRT2) / 2, raw)
+  return build(f, side * side, (side / Math.SQRT2) / 2, raw)
 })()
-
-export const GRIDS: Record<GridId, Grid> = { hex: HEX_GRID, square: SQUARE_GRID }
