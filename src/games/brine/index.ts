@@ -4,13 +4,14 @@ import { GenPage } from "./routes/GenPage"
 import { MapEditorPage } from "./routes/MapEditorPage"
 import { MatPrintPage } from "./routes/MatPrintPage"
 import { PreviewPage } from "./routes/PreviewPage"
+import { TilesPrintPage } from "./routes/TilesPrintPage"
 import { ZonesPrintPage } from "./routes/ZonesPrintPage"
 import { BRINE_THEME_ID } from "./theme"
 
 /**
  * Many-vs-one Two Generals game. `/` previews the zone board, a ship mat and the card faces; `/map`
  * edits the board; `/print/map` is the board as 12 Letter tiles, `/print/cards` the card sheets,
- * `/print/mats` the ship mats. The lane-graph map that came before lives unrouted in `archive/`.
+ * `/print/mats` the ship mats, `/print/tiles` the building tile stickers. The lane-graph map that came before lives unrouted in `archive/`.
  */
 export const brine: Game = {
   id: BRINE_THEME_ID,
@@ -21,6 +22,7 @@ export const brine: Game = {
     "/map": MapEditorPage,
     "/print/map": ZonesPrintPage,
     "/print/cards": CardsPrintPage,
-    "/print/mats": MatPrintPage
+    "/print/mats": MatPrintPage,
+    "/print/tiles": TilesPrintPage
   }
 }

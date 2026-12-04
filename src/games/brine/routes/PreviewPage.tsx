@@ -1,16 +1,21 @@
 import type { CSSProperties } from "react"
 import { type Card, FACES, MARKET_SAMPLES } from "~/games/brine/cards/decks"
+import { BuildingTile } from "~/games/brine/components/BuildingTile"
 import { CardFace } from "~/games/brine/components/CardFace"
 import { MatTableau } from "~/games/brine/components/MatTableau"
 import { savedZoneArt, ZoneMapArt } from "~/games/brine/components/ZoneMapArt"
+import { STICKERS } from "~/games/brine/tiles/tiles"
 import { css } from "~/generated/styled-system/css"
 
-/** The game at a glance: the zone board at true size, a ship mat with a tucked tableau, every card face. */
+/**
+ * The game at a glance: the zone board at true size, a ship mat with a tucked tableau, every distinct
+ * building tile face (enlarged), every card face.
+ */
 
 const page = css({
   minHeight: "100vh",
   display: "grid",
-  gridTemplateAreas: `"links" "map" "mat" "cards"`,
+  gridTemplateAreas: `"links" "map" "mat" "tiles" "cards"`,
   justifyItems: "safe center",
   gap: "24px",
   padding: "24px",
@@ -46,6 +51,16 @@ const DEMO_TABLEAU = {
   S: [RUM_RUNNER, { ...RUM_RUNNER, name: "Rum Runner II" }],
   W: [WRIT]
 } as const
+/** Each distinct face once, in print order. */
+const TILE_FACES = [...new Map(STICKERS.flat().map((face) => [JSON.stringify(face), face])).values()]
+const tiles = css({
+  gridArea: "tiles",
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit, calc(20 * var(--u)))",
+  justifyContent: "center",
+  width: "100%",
+  gap: "12px"
+})
 const cards = css({
   gridArea: "cards",
   display: "grid",
@@ -65,6 +80,7 @@ export function PreviewPage() {
         <a className={link} href="/brine/print/map">Print map (12 tiles)</a>
         <a className={link} href="/brine/print/cards">Print cards</a>
         <a className={link} href="/brine/print/mats">Print mats</a>
+        <a className={link} href="/brine/print/tiles">Print tiles</a>
       </nav>
       <svg
         className={mapBox}
@@ -75,6 +91,9 @@ export function PreviewPage() {
       </svg>
       <div className={matBox} style={{ "--u": "1mm" } as CSSProperties}>
         <MatTableau tableau={DEMO_TABLEAU} />
+      </div>
+      <div className={tiles} style={{ "--u": "2.5mm" } as CSSProperties}>
+        {TILE_FACES.map((face, i) => <BuildingTile key={i} face={face} />)}
       </div>
       <div className={cards} style={{ "--u": "1.1mm" } as CSSProperties}>
         {FACES.map((card, i) => <CardFace key={i} card={card} />)}

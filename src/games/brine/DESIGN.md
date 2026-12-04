@@ -36,31 +36,25 @@ out. Rules that make being together good in one place and costly in another driv
 
 #### 1. Acquire
 
-- Three goods, lowest to highest value. Scarcer goods are worth more. (Pearls dropped 2026-11-25.)
-
-  | Good       | Sources | Stock (finite) |
-  | ---------- | ------- | -------------- |
-  | **Sugar**  | 1       | large          |
-  | **Rum**    | 1       | medium         |
-  | **Spices** | 1       | small          |
-
-- **Stock:** each source holds a finite pool of cubes. Loading takes from it, and a crowd empties
-  it.
-- **Loading:** the first good is free (no cold-start problem). Each extra good costs **1 + one per
-  other smuggler already in the zone** gold: spend money for action efficiency, and a crowd drains a
-  source expensively.
-  - Alone: free, 1, 1, … With one ally there: free, 2, 2, …
-- _Open:_ stock sizes and refill rule (per round? when emptied? never?); hold size (suggest 3);
-  starting prices per good.
+- **Four goods (2026-12-04),** lowest to highest value: **Sugar, Tobacco, Spices, Pearls**. Rum is
+  gone; Pearls are back. Scarcer goods have fewer producers and lower top levels (see Buildings).
+- **Buy at an open producer:** up to its level in goods, per visit. Price: ? (likely a market table
+  beside the board).
+- _Superseded 2026-12-04:_ a finite stock pool per source; loading at "first good free, each extra
+  1 + 1 per other smuggler there"; the Sugar/Rum/Spices table.
 
 #### 2. Sell
 
+- **Where (2026-12-04):** harbors buy every good; villages buy Sugar and Tobacco, at a lower margin.
+  Whether prices move at all is open ("not sure we'll even have a dynamic market"). Tiles hold no
+  state, so any prices live in a market table beside the board.
 - **Global market board (2026-11-25):** one price track per good, shared by every island with a
   market symbol ⚓ (sell OR that island's other action). Many outlets, so the Navy can't blockade
   the only source of gold. _Superseded below:_ per-market prices.
-- Each market has a price per good that **drops with every sale and does not recover** (except
-  through special effects), down to a **minimum** value. Selling the same good in the same place
-  wears it out, so smugglers are pushed to other markets for their demand.
+- _Open (was the plan before 2026-12-04):_ each market has a price per good that **drops with every
+  sale and does not recover** (except through special effects), down to a **minimum** value. Selling
+  the same good in the same place wears it out, so smugglers are pushed to other markets for their
+  demand.
 - _Open:_ starting prices per market and good (does each market crave one good?), the drop per sale,
   the floor.
 
@@ -68,26 +62,113 @@ out. Rules that make being together good in one place and costly in another driv
 
 - **Purse:** gold is per ship, so loading costs are personal choices. Smugglers in the **same zone**
   may pool gold to invest: investing is a rendezvous.
-- **Buildings:** each building spot has its own cost and effect: you can't put a Lighthouse
-  everywhere. Constructing one (shared, for the whole team) makes that spot more powerful (team
-  engine building) and advances the Legitimacy track. Where spots are: see Buildings. Whether "Free
-  Port" survives as a concept is unclear.
-  - e.g. a source's **Warehouse**: +1 free good when loading there.
-  - e.g. a market's **Trading House**: each sale there also advances Legitimacy directly.
+- **Backing producers (2026-12-04):** spend sailors to raise an exhausted producer a level (see
+  Buildings). Economy only: no Legitimacy.
+- **Trade drives growth (2026-12-04):** selling at villages or harbors, and hiring sailors, advance
+  an **economic activity track**, separate from Legitimacy; as it advances, new villages develop on
+  the board. Keep Legitimacy and economic activity apart: upgrades were +1 Legitimacy for a moment
+  and that mixed them. Track steps, and which village level each step brings: ?
+- _Superseded:_ team-built spots with their own cost and effect (a source's Warehouse, a market's
+  Trading House); Free Ports.
 - **Legitimacy** is the smugglers' general goal: to be respected as a business competing with the
   monopoly. A track the smugglers advance; like _Not Alone_, the Navy advances from the other side
   as it boosts its Authority over the islands.
 
-### Buildings (2026-12-02)
+### Buildings (2026-12-02; tiles 2026-12-04)
 
-- **Buildings sit on land,** each in a slot touching exactly one sea zone (placed so on purpose): 36
-  slots of design space today. Building placeholders are drawn in the map editor.
+- **Buildings are tiles on land,** each in a slot touching exactly one sea zone (placed so on
+  purpose): 36 slots, drawn in the map editor. Three kinds: **producers, villages, harbors.**
 - **Arrival = one building's action, your choice** ("1 mission"). A zone with several buildings adds
   options, not actions.
-- **A source that shares a zone with a market for its good:** that market has no demand for it,
-  which forces pick-up-and-deliver.
-- _Open:_ which buildings exist and how they get onto the board. The named-island catalog (Gull
-  Rock, Docks, Reef, …) is archived with the lane map; don't build on it.
+- **No state on tiles.** A tile's pips are its level; it changes only by flipping or being swapped.
+  Prices, if any, live beside the board.
+
+#### Producers
+
+- **One good each; level N = buy up to N per visit.** Two sides: **open** (clean white) and
+  **exhausted** (partly dark).
+- **Buying all N flips it** to exhausted; N − 1 or fewer leaves it open. Exhausting is always the
+  buyer's choice: a bigger haul now, and the producer is shut for everyone.
+- **Top level by good:** Sugar IV, Tobacco III, Spices II, Pearls I (Pearls never upgrade).
+- **Upgrade (smugglers):** at an exhausted producer below its top level, one ship spends L sailors
+  to raise it to level L (2 to reach II, 3 to reach III). Swap in that good's level-L tile, open
+  side up; the old tile leaves the game. The ship loads L of the good free. No level-L tile left: no
+  upgrade.
+  - **Upgrades grow with the ship:** sailors take hold squares, so a starting ship (level 3, 2
+    squares) can only reach II. Level III needs sails 4+, IV needs 5+: raise your sails at a harbor
+    first. Intended.
+  - **One ship's sailors only,** no pooling: tiles hold no partial progress. A crowd chains it
+    instead, one arrival each: Sugar I exhausted → (2 sailors) Sugar II → (buy 2) exhausted → (3
+    sailors) Sugar III.
+  - **The free load isn't a purchase,** so the new tile stays open for the next ship.
+  - **Sailors become cargo** in the same hold squares: the hold doesn't fill further.
+- **Charters (Navy):** on the Navy's own round, for each good whose producers are **all** exhausted:
+  every producer of that good flips open (level kept), then the Navy charters the **lowest level**
+  of that good left in supply into any empty slot. None left: the flip still happens.
+  - **Why:** the Navy is forced to create business (its Authority rests on taxable commerce), but it
+    picks the place, so new producers land where they're hardest on the smugglers.
+  - Smugglers set the timing: only they exhaust producers, so they decide when a good dries up.
+  - **Goal: the incentives push smugglers to reach every source.** A good only resets when all its
+    producers are exhausted, so a pack that only works the near ones never gets a refresh.
+  - _Open:_ cadence. The check runs once per lap (every 7th round at 6 smugglers, ~3 times a game),
+    so a dried-up good can wait ~6 rounds. Hard to fix without a fixed trigger, which would undercut
+    the goal above.
+- **Supply** (level I, II, …): Sugar 7/6/5/4, Tobacco 4/3/2, Spices 3/2, Pearls 2: 38 tiles.
+  Upgrades and charters draw from the same stacks, so every upgrade brings the last charter of a
+  good closer.
+
+#### Villages and harbors
+
+- **Pips = how much a place deals with you per visit** (2026-12-04), on every tile: a producer sells
+  you up to N; a village recruits up to N sailors and buys up to N goods. One meaning to learn.
+- **Village:** always open, never flips. Up to N recruits and up to N Sugar or Tobacco bought, at a
+  lower margin than a harbor. New villages develop as the economic activity track advances (see
+  Invest).
+  - _Open:_ in one visit, both (each up to N), both sharing N, or one or the other. The user wants
+    to play the flow before deciding.
+  - **Recruit by barter (2026-12-04):** 1 good of any kind per sailor. Sugar is the efficient
+    currency, so sailors are how cheap goods climb the value ladder: 2 Sugar → 2 sailors → upgrade
+    Spices I to II → 2 Spices and a better tile. That's the reason to haul Sugar to a village rather
+    than straight to a harbor. (Gold was the first thought.)
+  - **Recruiting is economic activity:** each sailor hired advances the economic activity track,
+    like a sale.
+- **Harbor:** a market and a shipyard in one. Sell any good; raise your sail level. More enter play
+  after setup (how: ?).
+
+#### Setup
+
+- **12 tiles:** Sugar I ×4, Tobacco I ×2, Spices I, Pearls I, 2 villages, 2 harbors. That leaves
+  Level I for charters: Sugar 3, Tobacco 2, Spices 2, Pearls 1.
+- **The Navy and the smugglers alternate,** picking a tile from the set and a slot for it. Who goes
+  first and how the smugglers choose: TBD.
+- **At setup only, 1 tile per zone,** so the opening map has no strange clumps. After setup, zones
+  may hold several.
+
+#### Tile print
+
+- 20mm square, greyscale, on Letter sticker sheets (`/brine/print/tiles`): faces butted edge to edge
+  with cut ticks in the margin, a producer's two sides side by side. Villages and harbors are
+  one-sided.
+- **Icon:** mid grey (`#737373`, a step lighter than the dark half), 14mm, dead centre, outlined in
+  paper so it stands out on the dark half. **No icon yet: the name** (the user finds it clearer),
+  treated the same.
+- **Pips** (the level): small ink marks, two to a row. **Producers: squares** (like the goods cubes
+  they sell), top-left. **Villages: dots,** bottom-right: the corner alone tells the kind, each
+  ringed in paper. They stay on the white half, so the level reads on both sides (upgrading needs
+  it).
+- **Open side** all white; **exhausted side** dark from halfway down.
+- Village levels and counts and harbor counts are placeholders in `tiles/tiles.ts`.
+
+#### Open
+
+- Where cards are bought (the hand faucet; near Hideout).
+- How harbors enter play after setup.
+- Buy and sell prices; recruiting cost; village levels and counts; harbor counts.
+- When in the Navy's round the charter check happens; whether chartering earns Authority.
+
+_Superseded 2026-12-04:_ a source sharing a zone with a market for its good has no demand there (not
+carried into the tiles; revisit with prices). The named-island catalog (Gull Rock, Docks, Reef, …)
+is archived with the lane map; don't build on it.
 
 Hand management is Concordia-style (all cards in hand or played pile, no deck).
 
@@ -95,14 +176,18 @@ Hand management is Concordia-style (all cards in hand or played pile, no deck).
 
 TBD. Lead from the aspiration: revenue from controlled trade pays for the fleet.
 
+- **Charters (2026-12-04):** forced to create business when a good dries up, but it picks where (see
+  Buildings).
+
 Seeds (2026-12-04, all open):
 
 - **Its own dial,** like the smugglers' but maybe another shape. The Navy's speed comes from
   upgrades it buys.
 - **Jetsam:** it may haul cargo that a chased smuggler throws overboard. That fills its hold and
   slows it, and gives it a side mission: take recovered goods to a market.
-- **Prisoners** from captures, maybe delivered to Fort for Authority (the parked Gaol could be where
-  they go).
+- **Prisoners (2026-12-04):** a capture takes every sailor aboard. The Navy hauls them in its own
+  hold and delivers them to Fort for Authority (how much: ?; the parked Gaol could be where they
+  go). Any that don't fit its hold go back to the supply.
 
 ## Kernel
 
@@ -114,10 +199,10 @@ Rewritten 2026-11-28. Smugglers have two kinds of card with the same back:
 - **Skulls** (were Misses): never dealt. They start in one face-up **Skull pile** shared by the
   table. The pile is the clock (see Winning).
 
-Every round the active smuggler **must** send one message, to a smuggler in **another zone**. If
-every smuggler shares one zone, there is no message that round (2026-12-01). The step order within
-the round is in [RULES.md](./RULES.md), Sailing selection; the steps below are the packet's own
-life.
+Every round a smuggler is active, they **must** send one message, to a smuggler in **another zone**.
+If every smuggler shares one zone, there is no message that round (2026-12-01). The step order
+within the round is in [RULES.md](./RULES.md), Sailing selection; the steps below are the packet's
+own life.
 
 Discards go to **the deep sea** (was: the box), out of the game.
 
@@ -184,13 +269,13 @@ sail, chase, end of round. Why it runs that way:
 - **The Navy commits last (2026-12-01),** after watching the whole table: body language, the
   receiver's declaration, any careless talk ("I'm sailing east"). A loose-lipped receiver gets
   hunted. This replaced simultaneous selection for everyone.
-- **Resolution starts with the active smuggler,** then runs round the table, the Navy included.
-  Today only smugglers are active, so the Navy never resolves first; its place shifts as the active
-  seat moves (last when the smuggler after it is active, second when the one before it is). That
-  shift sets who lurks (see Conflict).
-- **Design room: a Navy round (open).** Keep space for the Navy taking the active seat: it moves
-  first, and that round has no message. A break in the rhythm of message passing. Parked until the
-  smugglers' core loop is interesting on its own.
+- **Resolution starts with the active player,** then runs round the table, the Navy included. The
+  Navy's place shifts as the active seat moves (first on its own round, last when the smuggler after
+  it is active, second when the one before it is). That shift sets who lurks (see Conflict).
+- **The Navy's round (2026-12-04):** the active marker reaches the Navy in turn. That round sends no
+  message (a break in the rhythm of message passing), the Navy sails first, and charters are checked
+  (see Buildings). It costs the clock nothing, so games run a round longer per lap of the table.
+  Fine for now: see the whole game come together before trimming length.
 - With 2 smugglers, sender and receiver alternate, so an ack can land next round at the earliest.
 
 ### Royal Navy
@@ -292,7 +377,8 @@ The board is a grid of sea zones over freeform land, edited at `/brine/map` (`ma
     Your ship.
   - **Speed = cylinder − furthest tick holding any cube** (0 if empty). Cargo only goes below the
     cylinder, so speed is at least 1. A part-filled stack blocks, so speed comes a whole stack at a
-    time, and no fill-from-the-left rule is needed: gaps only waste your own room.
+    time, and no fill-from-the-left rule is needed: gaps only waste your own room. You may rearrange
+    your hold at any time (2026-12-04), so gaps never last.
   - **Counting arc spaces** (a subtraction), not empty ticks between cargo and cylinder (the first
     intent; the same rule shifted one tick). Tick 0 exists so an empty hold has something to count
     from.
@@ -306,17 +392,18 @@ The board is a grid of sea zones over freeform land, edited at `/brine/map` (`ma
 
   - **What speed buys:** escaping the Navy's chase (see Conflict). Not movement: a sail card is
     still one step.
-  - **Crew (2026-12-01):** crew sit in hull squares like cargo. At a source, take 1 of its good free
-    per N crew aboard ("stealing"; N = Sugar 1, Rum 2, Spices 3, drawn on the source as a meeple
-    cluster), then buy more (price ?). So crew compete with cargo for room and cost speed. Can crew
-    be jettisoned in a chase (?). Crew symbol: a meeple, `marks/crew.svg`.
+  - **Crew (2026-12-01; reworked 2026-12-04):** sailors sit in hull squares like cargo, so they cost
+    room and speed. Recruit them at villages; spend them to upgrade exhausted producers, where they
+    turn into that many goods (see Buildings). **Never jettisoned** (2026-12-04): on capture the
+    Navy takes them all (see Conflict). Crew symbol: a meeple, `marks/crew.svg`. _Superseded:_
+    "stealing" 1 good free per N crew at a source.
   - _Open (2026-12-04):_ **weapons** (2026-12-01) sat in hull squares as combat strength. Smugglers
     no longer fight: drop them (?).
   - **Start (2026-12-01):** 0 crew and some gold (?). Opening choice: hire crew first for free goods
     later, or straight to a source to buy goods now. Tune starting gold so both openings are live.
   - **No damage in v0 (2026-12-04).** (Was: damage tokens in hull squares, repaired at a shipyard.)
-  - **Sail costs:** ? for each of 7 steps (3 → 10), paid at a shipyard (?). The old 5-step track
-    cost 3, 4, 5, 6, 7 (25 to max; value half room, half speed); retune once sell prices exist.
+  - **Sail costs:** ? for each of 7 steps (3 → 10), paid at a harbor. The old 5-step track cost 3,
+    4, 5, 6, 7 (25 to max; value half room, half speed); retune once sell prices exist.
   - _Superseded 2026-12-04:_ a hull seen from above [1 2 2 3 2 2 1] under a sails track; a schooner
     in side view (parked as `components/SchoonerShipMat.tsx`, not on any route); deadliness as a mat
     track.
@@ -355,8 +442,9 @@ rules; wording in [RULES.md](./RULES.md), Chase.
 
 1. **Lurk:** a smuggler who arrives where the Navy is takes no action.
 2. **Chase:** at the end of the round, the Navy picks **one** smuggler sharing its location and
-   chases it. Faster than the Navy, it escapes; otherwise it jettisons stacks, furthest first, until
-   it is. Empty and still not faster: captured.
+   chases it. Faster than the Navy, it escapes; otherwise it rearranges its hold and throws goods
+   overboard, its choice, until it is. Sailors can't be thrown overboard. Out of goods and still not
+   faster: captured, and the Navy takes every sailor aboard as prisoners.
 
 - **Sail level decides whether you can escape; cargo decides what it costs.** An empty hold's speed
   is your sail level, so a ship whose level beats the Navy's speed always gets away, at some price.
@@ -375,8 +463,17 @@ rules; wording in [RULES.md](./RULES.md), Chase.
   slows the Navy and gives it a side mission (see Navy's core loop).
 - **No home turf.** Smugglers never attack, so the Fort needs no protection rule. No safe harbour
   for smugglers either: the Navy can chase anywhere.
-- _Open:_ the Navy's speed and its upgrades; tie (caught?); what prisoners are and where they go;
-  where a captured ship restarts.
+- **Sailors are the stake (2026-12-04).** Carrying crew is a risk, not just lost speed: they can't
+  be dumped to escape, and a capture takes them all. **How many** matters, not where they sit (you
+  rearrange freely): if your sailors alone, packed low, leave you slower than the Navy, a chase is a
+  certain capture.
+- **Prisoners earn Authority** when the Navy delivers them to Fort. It carries them in its own hold,
+  which slows it. Prisoners that don't fit go back to the supply: they escaped.
+- **Rearrange your hold whenever** (2026-12-04), a chase included: anything stricter is too
+  punishing. So jettisoning is "any goods you choose", and speed comes from what you carry, not how
+  you stacked it.
+- _Open:_ the Navy's speed and its upgrades; tie (caught?); how much Authority per prisoner; where a
+  captured ship restarts.
 - **Spawn trap (open):** a captured ship that restarts beside the Navy is caught again. Idea:
   several non-adjacent home bases, so it can always restart away from the Navy.
 
@@ -472,7 +569,8 @@ per Legal landscape sheet). The v0 lane map's layout notes are archived.
   orders someone sent that way) while in the right place, not from rules complexity. Never strictly
   worse than a bought card, just narrower. Example:
   - **Sweet Deal:** when you sell Sugar, +1 gold.
-  - Likely family: +1 on one basic action for one good (load or sell × Sugar, Rum, Spices). ?
+  - Likely family: +1 on one basic action for one good (load or sell × Sugar, Tobacco, Spices,
+    Pearls). ?
 - No Wind to send: see Messages, **Empty-handed sender**.
 - _Open:_ the level-1 pool (cards, count); whether the pools stay 4 per suit.
 - _Open:_ the card faucet must be within a move or two of Hideout, or weak starts stall.
@@ -548,7 +646,6 @@ island counts to find roughly how few islands the wanted properties need.
 
 - Chase numbers: the Navy's speed, its dial's shape and upgrades, sail costs, the tie rule.
 - Capture: what prisoners are, what they're worth, where a captured ship restarts (spawn trap).
-- Island actions: full list (source, market, supply, Pirate Island, Navy home port).
 - **Pack (2026-12-01):** a table all in one zone sends no message: the clock stalls, but nobody
   activates and no tableau grows. The pack pays in engine, not time. Watch whether that's enough to
   split packs, or whether stalling the clock is worth it late. Other pressure: crowd loading costs,
@@ -556,5 +653,5 @@ island counts to find roughly how few islands the wanted properties need.
   (to the others), so only a whole-table huddle stalls.
 - **Navy asymmetry (open, 2026-11-29):** how the Navy plays differently from the smugglers.
   Intercept (card pulled) and Reinforce Port are the only ideas so far.
-- Which buildings exist (supply/draw?), and market stock (which cards are for sale).
+- Building tiles: see Buildings, Open (card shop, new harbors, prices).
 - Navy Anchor: same rule as smugglers?

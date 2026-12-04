@@ -24,7 +24,13 @@ crew.svg             a crew member (meeple; copied from revival/marks/meeple.svg
 repair.svg           repair a damage token (Docks)
 sails.svg            a sails level (Docks refit, mat track)
 weapons.svg          a weapon (Gull Rock; combat strength in the hull)
-smuggler-ship.svg    a smuggler's ship (Gull Rock: alone vs company)
+```
+
+Building tiles (`/brine/print/tiles`) print the thing's name until its file lands, so these are
+optional:
+
+```
+sugar.svg   tobacco.svg   spices.svg   pearls.svg   village.svg   harbor.svg
 ```
 
 ## What kind of SVG works

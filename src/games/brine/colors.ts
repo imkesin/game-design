@@ -14,6 +14,8 @@ export const COLOR = {
   land: "#f0f0f0",
   /** Fiber's grid-label grey: secondary text (island roles). */
   muted: "#a3a3a3",
+  /** Fiber's board grey: building tile art, a step off the exhausted half's ink (its paper outline parts them). */
+  tileArt: "#737373",
   /** Screen-only guides (folds, field, ports). Never printed. */
   guide: "#d9480f",
   /** Screen-only 1in positioning grid: Fiber's major-grid grey. */

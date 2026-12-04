@@ -74,16 +74,19 @@ export const MAP_MARKS = [
   "crew",
   "repair",
   "sails",
-  "weapons",
-  "smuggler-ship"
+  "weapons"
 ] as const
+
+/** Building tile marks (`tiles/`): optional, a tile prints its name until its file lands. */
+export const TILE_MARKS = ["sugar", "tobacco", "spices", "pearls", "village", "harbor"] as const
 
 for (const name of MAP_MARKS) {
   if (MARK_FILES[name] === undefined) console.warn(`brine/marks/${name}.svg is missing; nothing is drawn there`)
 }
 
 for (const name of Object.keys(MARK_FILES)) {
-  if (!(name in CARD_MARKS) && !(MAP_MARKS as readonly string[]).includes(name)) {
+  const known: readonly string[] = [...MAP_MARKS, ...TILE_MARKS]
+  if (!(name in CARD_MARKS) && !known.includes(name)) {
     console.warn(`brine/marks/${name}.svg matches no mark; see marks/README.md`)
   }
 }
