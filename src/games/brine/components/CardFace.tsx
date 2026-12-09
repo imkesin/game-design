@@ -1,4 +1,4 @@
-import type { Card } from "~/games/brine/cards/decks"
+import type { CourseCard } from "~/games/brine/cards/decks"
 import { COLOR } from "~/games/brine/colors"
 import { CARD_MARKS, CORNER } from "~/games/brine/components/cardMarks"
 import { WindBezel } from "~/games/brine/components/WindBezel"
@@ -8,7 +8,7 @@ import { css } from "~/generated/styled-system/css"
  * One card at trim size (63×88 in `--u`). A 16mm corner mark top-left with the name beside it in an
  * 8mm band; the cost sits under the mark. The art is one rectangle laid underneath: the mark and the
  * coin sit on it in paper wells, so the art seems to flow around them. The ability strip is a fixed
- * height so every card tucks under the ship mat to the same depth. Smuggler cards have a light grey
+ * height, sized for the parked tableau (2026-12-04). Smuggler cards have a light grey
  * face, the Navy's stay white (2026-11-29), so whose card it is reads at a glance.
  */
 
@@ -19,7 +19,7 @@ const frame = css({
   display: "grid",
   gridTemplateColumns: "calc(16 * var(--u)) minmax(0, 1fr)",
   gridTemplateRows: "calc(8 * var(--u)) calc(8 * var(--u)) auto minmax(0, 1fr) calc(20 * var(--u))",
-  gridTemplateAreas: `"wind name" "wind ." "cost ." ". ." "ability ability"`,
+  gridTemplateAreas: `"mark name" "mark ." "cost ." ". ." "ability ability"`,
   columnGap: "calc(2.5 * var(--u))",
   padding: "calc(2 * var(--u))",
   outlineWidth: "0.2mm",
@@ -44,8 +44,8 @@ const halo = css({
   outlineStyle: "solid"
 })
 
-// Above the art. A wind draws its own well (`WindBezel`), so its pointer can paint over it.
-const windCell = css({ gridArea: "wind", zIndex: 1, display: "grid", placeItems: "center" })
+// Above the art. A direction draws its own well (`WindBezel`), so its pointer can paint over it.
+const markCell = css({ gridArea: "mark", zIndex: 1, display: "grid", placeItems: "center" })
 
 const nameCell = css({
   gridArea: "name",
@@ -97,9 +97,9 @@ const abilityCell = css({
   lineHeight: 1.3
 })
 
-/** The corner mark: a wind's compass, or the card's own mark (a drop-in from `marks/` when there is one). */
-function Mark({ card, color }: { card: Card; color: string }) {
-  if (card.kind === "wind") {
+/** The corner mark: a direction's compass, or the card's own mark (a drop-in from `marks/` when there is one). */
+function Mark({ card, color }: { card: CourseCard; color: string }) {
+  if (card.kind === "direction") {
     return (
       <svg viewBox="0 0 20 20" width="100%" height="100%" overflow="visible">
         <WindBezel suit={card.suit} cx={10} cy={10} r={10} halo={CORNER.well / (CORNER.box / 2)} />
@@ -112,14 +112,13 @@ function Mark({ card, color }: { card: Card; color: string }) {
 
 type Look = { name: string; cost?: number | undefined; ability?: string | undefined }
 
-function look(card: Card): Look {
+function look(card: CourseCard): Look {
   switch (card.kind) {
-    case "wind":
+    case "direction":
       return { name: card.name, cost: card.cost, ability: card.ability }
-    case "skull":
-      return { name: "Skull", ability: "Hold: no move, no action. More: TBD." }
+    // Name only (2026-12-04): its rule lives in RULES.md.
     case "anchor":
-      return { name: "Anchor", ability: "Stay put. Tuck 1 played Wind. Return the rest to hand. No action." }
+      return { name: "Anchor" }
   }
 }
 
@@ -131,7 +130,7 @@ const SMUGGLER_FACE = `linear-gradient(to bottom, ${COLOR.lane} calc(${
   ART.top + 0.1 * ART.height
 } * var(--u)), ${COLOR.paper} calc(${ART.top + 0.9 * ART.height} * var(--u)))`
 
-export function CardFace({ card }: { card: Card }) {
+export function CardFace({ card }: { card: CourseCard }) {
   const { name, cost, ability } = look(card)
   const smuggler = card.navy !== true
   const color = COLOR.ink
@@ -141,7 +140,7 @@ export function CardFace({ card }: { card: Card }) {
   return (
     <div className={frame} style={{ background: smuggler ? SMUGGLER_FACE : COLOR.paper, color }}>
       <div className={artCell} style={{ background: COLOR.land }} />
-      <div className={windCell} style={card.kind === "wind" ? undefined : { background: wellBehind }}>
+      <div className={markCell} style={card.kind === "direction" ? undefined : { background: wellBehind }}>
         <Mark card={card} color={color} />
       </div>
       <div className={nameCell} style={smuggler ? { color: COLOR.paper } : undefined}>{name}</div>
@@ -150,7 +149,7 @@ export function CardFace({ card }: { card: Card }) {
           <div className={`${coin} ${halo}`} style={{ ...ring, borderColor: color }}>{cost}</div>
         </div>
       )}
-      <div className={abilityCell}>{ability}</div>
+      {ability !== undefined && <div className={abilityCell}>{ability}</div>}
     </div>
   )
 }

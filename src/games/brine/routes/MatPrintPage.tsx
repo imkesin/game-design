@@ -1,18 +1,18 @@
-import { MAT, MAT_WIDTH } from "~/games/brine/components/matSize"
-import { ShipMat } from "~/games/brine/components/ShipMat"
+import { MAT, ShipMat } from "~/games/brine/components/ShipMat"
 import { css } from "~/generated/styled-system/css"
 
 /**
- * Ship mats for home print: US Legal landscape (Letter is too narrow once columns fit sleeves), one per sheet, centred, the mat's outline as the cut
- * line. Print one sheet per smuggler at 100% / "Actual size" with no margins.
+ * Ship mats for home print: US Letter landscape, two per sheet (one per smuggler at 2 smugglers),
+ * spaced evenly down the page, the mat's outline as the cut line. Print at 100% / "Actual size" with
+ * no margins.
  */
 
-const PAGE = { width: 355.6, height: 215.9 }
-const PER_PAGE = 1
+const PAGE = { width: 279.4, height: 215.9 }
+const PER_PAGE = 2
 
 const printCss = `
   :root { --u: 1mm; }
-  @page { size: legal landscape; margin: 0; }
+  @page { size: letter landscape; margin: 0; }
   @media print {
     html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
     .print-root { padding: 0 !important; gap: 0 !important; background: #fff !important; }
@@ -41,7 +41,7 @@ export function MatPrintPage() {
           width: `${PAGE.width}mm`,
           height: `${PAGE.height}mm`,
           gridTemplateRows: `repeat(${PER_PAGE}, ${MAT.height}mm)`,
-          gridTemplateColumns: `${MAT_WIDTH}mm`
+          gridTemplateColumns: `${MAT.width}mm`
         }}
       >
         {Array.from({ length: PER_PAGE }, (_, i) => <ShipMat key={i} />)}

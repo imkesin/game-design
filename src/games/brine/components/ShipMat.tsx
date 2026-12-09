@@ -1,36 +1,26 @@
 import { COLOR } from "~/games/brine/colors"
-import { CORNER } from "~/games/brine/components/cardMarks"
-import { MAT, MAT_COLUMNS, MAT_GUTTER, MAT_WIDTH } from "~/games/brine/components/matSize"
-import { WindBezel } from "~/games/brine/components/WindBezel"
-import { type Suit, SUITS } from "~/games/brine/suits"
+import { parseMarkFile } from "~/games/brine/components/cardMarks"
+import { MARK_FILES } from "~/games/brine/marks"
 import { FONT } from "~/games/brine/type"
 import { css } from "~/generated/styled-system/css"
+import { useLayoutEffect, useRef } from "react"
 
 /**
- * A smuggler's ship mat, number-line version (2026-12-03), in `--u` mm. Four wind columns in one row
- * (N E S W, clockwise round the rose), each one sleeved card wide, so tableau cards tuck under the
- * bottom edge in their wind's column with only the 20mm ability strip showing. Above them, one
- * number line on a gentle arc, notched at each station: a cargo square up top for hull capacity, a
- * dot below for sail strength (where a tall cylinder stands).
+ * A smuggler's ship mat, number-line version (2026-12-03), in `--u` mm: one number line on a gentle
+ * arc, notched at each station, a cargo square up top for hull capacity and a dot below for sail
+ * strength (where a tall cylinder stands). The dial is the whole mat since 2026-12-04: the tableau's
+ * tuck columns were parked with Two Generals.
  */
 
 const frame = css({
   boxSizing: "border-box",
   display: "grid",
-  /** Spacers above the line and between it and the wind marks' tops, 2 : 1 so the arc sits low. */
-  gridTemplateRows: "minmax(0, 2fr) auto minmax(0, 1fr) auto",
-  gridTemplateAreas: `". . . ." "top top top top" ". . . ." "N E S W"`,
+  gridTemplateAreas: `"line"`,
+  placeItems: "center",
   background: "white",
   outlineWidth: "0.25mm",
   outlineStyle: "solid",
   outlineColor: "#737373"
-})
-
-const band = css({
-  gridArea: "top",
-  display: "grid",
-  gridTemplateColumns: "minmax(0, 1fr) auto minmax(0, 1fr)",
-  gridTemplateAreas: `". line ."`
 })
 
 /**
@@ -44,6 +34,8 @@ const band = css({
  * counting up from `firstLabel`. `hull` gives each station's squares from the first, stacked outward
  * a stalk apart; stations past its end carry none. The first station is the line's start: bare, a
  * tick `origin` each side of the line and no overhang, so the spaces from it count as speed too.
+ * Out from it, where a square would be, the captain's spot: a meeple outline fitted in a `captain`
+ * box, feet on the stalk, the crew mark from `marks/`. The captain is always aboard and never cargo, so it never costs speed.
  */
 const LINES = {
   count: 11,
@@ -53,21 +45,24 @@ const LINES = {
   rise: 7,
   dot: 3,
   cylinder: 10,
-  start: 4,
+  start: 5,
   drop: 3,
   font: 3.6,
   badge: 3,
-  dots: [4, 11],
-  numbers: [4, 11],
-  firstLabel: 3,
+  dots: [5, 11],
+  numbers: [5, 11],
+  firstLabel: 4,
   hull: [0, 1, 1, 1, 2, 2, 2, 3, 3, 3] as readonly number[],
-  origin: 3
+  origin: 3,
+  captain: 12
 } as const
 const within = ([from, to]: readonly [number, number], i: number) => i + 1 >= from && i + 1 <= to
 /** How many squares station `i` (0-based) stacks. */
 const squareCount = (i: number) => LINES.hull[i] ?? 0
 /** Top (most outward) y of station `i`'s square stack, or 0 with none. */
 const stackTop = (i: number) => -squareCount(i) * (LINES.drop + LINES.square)
+/** The captain's spot, station-local on the first station: a box `captain` across, a stalk out. */
+const CAPTAIN = { x: -LINES.captain / 2, y: -(LINES.drop + LINES.captain), size: LINES.captain }
 const RADIUS = LINES.radius
 /** Station `i`'s angle (radians) from the apex, clockwise. */
 const angle = (i: number) => ((i - (LINES.count - 1) / 2) / (LINES.count - 1)) * ((LINES.sweep * Math.PI) / 180)
@@ -98,6 +93,7 @@ function stationExtent(i: number): Pt[] {
     [h, 0],
     [-h, stackTop(i)],
     [h, stackTop(i)],
+    ...(i === 0 ? [[CAPTAIN.x, CAPTAIN.y], [-CAPTAIN.x, CAPTAIN.y]] as Pt[] : []),
     ...(within(dots, i) ? [[-cylinder / 2, rise + cylinder / 2], [cylinder / 2, rise + cylinder / 2]] as Pt[] : []),
     ...(within(numbers, i) ? [[-font, NUMBER_Y + font / 2], [font, NUMBER_Y + font / 2]] as Pt[] : [])
   ]
@@ -114,6 +110,12 @@ function bounds() {
 }
 
 const BOUNDS = bounds()
+
+/** Paper round the drawing (mm). */
+const MARGIN = 6
+
+/** The mat's outer size (mm), its cut line: the drawing plus its margin, so it follows `LINES`. */
+export const MAT = { width: BOUNDS.width + 2 * MARGIN, height: BOUNDS.height + 2 * MARGIN } as const
 
 function NumberLine() {
   const { count, square, rise, dot, start, drop, font, dots, numbers } = LINES
@@ -142,12 +144,13 @@ function NumberLine() {
         <g key={i} transform={at(i)}>
           <line
             x1={0}
-            y1={i === 0 ? -LINES.origin : squareCount(i) ? stackTop(i) + square : 0}
+            y1={i === 0 ? -drop : squareCount(i) ? stackTop(i) + square : 0}
             x2={0}
             y2={i === 0 ? LINES.origin : within(dots, i) ? rise : 0}
             stroke={COLOR.ink}
             strokeWidth={LINE.notch}
           />
+          {i === 0 && <Captain />}
           {within(dots, i) && <circle cx={0} cy={rise} r={dot / 2} fill={COLOR.ink} />}
           {Array.from({ length: squareCount(i) }, (_, k) => (
             <rect
@@ -182,58 +185,47 @@ function NumberLine() {
   )
 }
 
-/**
- * A column's tuck slot (mm): a short trapezoid standing on the tuck edge, its base exactly a sleeve
- * wide. Its top edge runs through the wind mark's centre, so the mark sits half in, half above.
- */
-const TUCK = { height: 10, inset: 4, line: 0.35 }
+const CREW = MARK_FILES["crew"]
 
 /**
- * The wind's tuck slot, filled like a card's art with the card's own wind mark in a paper well (same
- * `WindBezel`, same 16mm box), so mat and card read as one. Its base marks where the card's edges go;
- * the bottom side is the mat's own edge, so it isn't stroked.
+ * The captain's outline: the crew mark in paper, stroked like the cargo squares. The file's art is
+ * inset in its viewBox, so the viewBox is cropped to the art's measured box before paint, putting
+ * the feet on the stalk whatever the file's margins.
  */
-function TuckSlot({ suit }: { suit: Suit }) {
-  const { col } = MAT
-  const { height, inset, line } = TUCK
-  const mark = CORNER.box
-  const top = mark / 2
-  const total = top + height
+function Captain() {
+  const svg = useRef<SVGSVGElement>(null)
+  const art = useRef<SVGGElement>(null)
+  useLayoutEffect(() => {
+    if (svg.current === null || art.current === null) return
+    const { x, y, width, height } = art.current.getBBox()
+    svg.current.setAttribute("viewBox", `${x} ${y} ${width} ${height}`)
+    svg.current.setAttribute("stroke-width", String((LINE.square * Math.max(width, height)) / CAPTAIN.size))
+  }, [])
+  if (CREW === undefined) return null
+  const { viewBox, inner } = parseMarkFile(CREW)
   return (
     <svg
-      viewBox={`0 0 ${col} ${total}`}
+      ref={svg}
+      x={CAPTAIN.x}
+      y={CAPTAIN.y}
+      width={CAPTAIN.size}
+      height={CAPTAIN.size}
+      viewBox={viewBox}
+      preserveAspectRatio="xMidYMax meet"
       overflow="visible"
-      style={{ gridArea: suit, width: `calc(${col} * var(--u))`, height: `calc(${total} * var(--u))` }}
+      color={COLOR.paper}
+      stroke={COLOR.lane}
+      strokeLinejoin="round"
     >
-      <path
-        d={`M 0 ${total} L ${inset} ${top} L ${col - inset} ${top} L ${col} ${total}`}
-        fill={COLOR.land}
-        stroke={COLOR.lane}
-        strokeWidth={line}
-        strokeLinejoin="round"
-      />
-      <svg x={(col - mark) / 2} y={0} width={mark} height={mark} viewBox="0 0 20 20" overflow="visible">
-        <WindBezel suit={suit} cx={10} cy={10} r={10} halo={CORNER.well / (CORNER.box / 2)} />
-      </svg>
+      <g ref={art} dangerouslySetInnerHTML={{ __html: inner }} />
     </svg>
   )
 }
 
 export function ShipMat() {
   return (
-    <div
-      className={frame}
-      style={{
-        width: `calc(${MAT_WIDTH} * var(--u))`,
-        height: `calc(${MAT.height} * var(--u))`,
-        gridTemplateColumns: MAT_COLUMNS,
-        columnGap: MAT_GUTTER
-      }}
-    >
-      <div className={band}>
-        <NumberLine />
-      </div>
-      {SUITS.map((suit) => <TuckSlot key={suit} suit={suit} />)}
+    <div className={frame} style={{ width: `calc(${MAT.width} * var(--u))`, height: `calc(${MAT.height} * var(--u))` }}>
+      <NumberLine />
     </div>
   )
 }

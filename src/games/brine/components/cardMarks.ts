@@ -1,4 +1,4 @@
-import { Anchor, type LucideIcon, Skull } from "lucide-react"
+import { Anchor, type LucideIcon } from "lucide-react"
 import { type ComponentType, createElement } from "react"
 import { MARK_FILES } from "~/games/brine/marks"
 
@@ -61,7 +61,6 @@ const mark = (name: string, icon: LucideIcon): CardMark => {
 
 /** The corner mark of every non-wind card, by card kind. */
 export const CARD_MARKS = {
-  skull: mark("skull", Skull),
   anchor: mark("anchor", Anchor)
 } as const
 
@@ -78,7 +77,7 @@ export const MAP_MARKS = [
 ] as const
 
 /** Building tile marks (`tiles/`): optional, a tile prints its name until its file lands. */
-export const TILE_MARKS = ["sugar", "tobacco", "spices", "pearls", "village", "harbor"] as const
+export const TILE_MARKS = ["sugar", "hemp", "tobacco", "pearls", "village", "harbor"] as const
 
 for (const name of MAP_MARKS) {
   if (MARK_FILES[name] === undefined) console.warn(`brine/marks/${name}.svg is missing; nothing is drawn there`)

@@ -1,6 +1,6 @@
+import { MAT, MAT_COLUMNS, MAT_GUTTER, MAT_WIDTH } from "~/games/brine/archive/components/matSize"
 import { COLOR } from "~/games/brine/colors"
 import { CORNER } from "~/games/brine/components/cardMarks"
-import { MAT, MAT_COLUMNS, MAT_GUTTER, MAT_WIDTH } from "~/games/brine/components/matSize"
 import { WindBezel } from "~/games/brine/components/WindBezel"
 import { type Suit, SUITS } from "~/games/brine/suits"
 import { css } from "~/generated/styled-system/css"

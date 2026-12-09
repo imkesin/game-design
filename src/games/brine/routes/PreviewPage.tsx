@@ -1,14 +1,14 @@
 import type { CSSProperties } from "react"
-import { type Card, FACES, MARKET_SAMPLES } from "~/games/brine/cards/decks"
+import { FACES } from "~/games/brine/cards/decks"
 import { BuildingTile } from "~/games/brine/components/BuildingTile"
 import { CardFace } from "~/games/brine/components/CardFace"
-import { MatTableau } from "~/games/brine/components/MatTableau"
+import { ShipMat } from "~/games/brine/components/ShipMat"
 import { savedZoneArt, ZoneMapArt } from "~/games/brine/components/ZoneMapArt"
 import { STICKERS } from "~/games/brine/tiles/tiles"
 import { css } from "~/generated/styled-system/css"
 
 /**
- * The game at a glance: the zone board at true size, a ship mat with a tucked tableau, every distinct
+ * The game at a glance: the zone board at true size, a ship mat, every distinct
  * building tile face (enlarged), every card face.
  */
 
@@ -42,15 +42,6 @@ const link = css({ color: "#e5e5e5", textDecoration: "underline" })
 const mapBox = css({ gridArea: "map", flex: "none", background: "white" })
 const matBox = css({ gridArea: "mat", padding: "16px", background: "#d4d4d4" })
 
-const [, RUM_RUNNER, WRIT] = MARKET_SAMPLES as [Card, Card, Card]
-const SWEET_DEAL: Card = { kind: "wind", suit: "N", name: "Sweet Deal", ability: "When you sell Sugar, +1 gold." }
-/** A mid-game tableau: one empty column, one two deep. */
-const DEMO_TABLEAU = {
-  N: [SWEET_DEAL],
-  E: [],
-  S: [RUM_RUNNER, { ...RUM_RUNNER, name: "Rum Runner II" }],
-  W: [WRIT]
-} as const
 /** Each distinct face once, in print order. */
 const TILE_FACES = [...new Map(STICKERS.flat().map((face) => [JSON.stringify(face), face])).values()]
 const tiles = css({
@@ -77,7 +68,7 @@ export function PreviewPage() {
     <div className={page}>
       <nav className={links}>
         <a className={link} href="/brine/map">Edit map</a>
-        <a className={link} href="/brine/print/map">Print map (12 tiles)</a>
+        <a className={link} href="/brine/print/map">Print map (9 tiles)</a>
         <a className={link} href="/brine/print/cards">Print cards</a>
         <a className={link} href="/brine/print/mats">Print mats</a>
         <a className={link} href="/brine/print/tiles">Print tiles</a>
@@ -90,7 +81,7 @@ export function PreviewPage() {
         <ZoneMapArt id="preview" {...art} />
       </svg>
       <div className={matBox} style={{ "--u": "1mm" } as CSSProperties}>
-        <MatTableau tableau={DEMO_TABLEAU} />
+        <ShipMat />
       </div>
       <div className={tiles} style={{ "--u": "2.5mm" } as CSSProperties}>
         {TILE_FACES.map((face, i) => <BuildingTile key={i} face={face} />)}

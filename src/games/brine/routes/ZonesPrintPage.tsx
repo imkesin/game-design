@@ -3,22 +3,24 @@ import { BOARD_SIZE, IN } from "~/games/brine/map/lattice"
 import { css } from "~/generated/styled-system/css"
 
 /**
- * The saved zone map (`/brine/map`) for home printing: the board cut into 8×6in tiles, 3 across
- * and 4 down for the 24in board, one per US Letter landscape page in reading order. The margins
- * (1.5in sides, 1.25in top and bottom) clear any home printer's unprintable edge. Pure art and a cut
- * line; cut on the lines and butt the tiles together.
+ * The saved zone map (`/brine/map`) for home printing: the board cut into 8in squares, 2×2 grid
+ * squares each, so seams run along grid lines rather than across squares (warped borders wander near
+ * them; a dissolved border leaves a seam inside a merged zone). 3 across and 3 down for the 24in
+ * board, one per US Letter portrait page in reading order. The margins are 0.25in at the sides, where
+ * printers reach nearest the edge, and 1.5in top and bottom. Pure art and a cut line; cut on the
+ * lines and butt the tiles together.
  *
- * Print at 100% / "Actual size".
+ * Print at 100% / "Actual size", borderless off.
  */
 
-const PAGE = { width: 11 * IN, height: 8.5 * IN }
-const TILE = { width: 8 * IN, height: 6 * IN }
+const PAGE = { width: 8.5 * IN, height: 11 * IN }
+const TILE = { width: 8 * IN, height: 8 * IN }
 const ORIGIN = { x: (PAGE.width - TILE.width) / 2, y: (PAGE.height - TILE.height) / 2 }
 /** Cut line around each tile (mm). */
 const CUT = 0.25
 
 const printCss = `
-  @page { size: letter landscape; margin: 0; }
+  @page { size: letter portrait; margin: 0; }
   @media print {
     html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
     .print-root { padding: 0 !important; gap: 0 !important; background: #fff !important; }

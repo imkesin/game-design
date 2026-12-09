@@ -7,11 +7,11 @@ Drop an SVG in here and it replaces that mark on every card, with no code change
 The filename picks the mark it replaces:
 
 ```
-skull.svg   anchor.svg
+anchor.svg
 ```
 
-A file here replaces the built-in Lucide mark (Skull, Anchor); with no file, the built-in stays. A
-name that is none of the above is ignored, with a console warning.
+A file here replaces the built-in Lucide mark (Anchor); with no file, the built-in stays. A name
+that is none of the above is ignored, with a console warning.
 
 Other marks have no built-in and are drawn off the cards (map, mats, aids):
 
@@ -30,7 +30,7 @@ Building tiles (`/brine/print/tiles`) print the thing's name until its file land
 optional:
 
 ```
-sugar.svg   tobacco.svg   spices.svg   pearls.svg   village.svg   harbor.svg
+sugar.svg   hemp.svg   tobacco.svg   pearls.svg   village.svg   harbor.svg
 ```
 
 ## What kind of SVG works
