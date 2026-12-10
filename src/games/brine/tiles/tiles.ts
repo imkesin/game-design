@@ -2,7 +2,7 @@ import { BUILDING } from "~/games/brine/map/buildings"
 
 /**
  * Building tiles (DESIGN.md, Buildings): producers flip between open and exhausted and are swapped
- * for the next level when upgraded; villages and harbors never change, so they're one-sided.
+ * for the next level when upgraded; villages never change, so they're one-sided.
  */
 
 /** A tile's side in mm: the board's building slot. */
@@ -20,37 +20,44 @@ export const GOOD_NAME: Record<Good, string> = {
 }
 
 /**
- * Per level, I first: how many tiles are printed and how many cubes one sells per visit. The level
- * and the cubes are separate numbers on the tile; a good's top level is the list's length.
+ * Per level, lowest first: how many tiles are printed and how many cubes one sells per visit. The
+ * level and the cubes are separate numbers on the tile. Not every good starts at level I (Pearls
+ * start at II), so each row names its level.
  */
-export const PRODUCER_LEVELS: Record<Good, readonly { supply: number; cubes: number }[]> = {
+export const PRODUCER_LEVELS: Record<Good, readonly { level: number; supply: number; cubes: number }[]> = {
   sugar: [
-    { supply: 7, cubes: 2 },
-    { supply: 6, cubes: 3 },
-    { supply: 5, cubes: 4 },
-    { supply: 4, cubes: 5 }
+    { level: 1, supply: 7, cubes: 2 },
+    { level: 2, supply: 6, cubes: 4 },
+    { level: 3, supply: 5, cubes: 6 },
+    { level: 4, supply: 4, cubes: 8 }
   ],
   hemp: [
-    { supply: 4, cubes: 1 },
-    { supply: 3, cubes: 2 },
-    { supply: 2, cubes: 3 }
+    { level: 1, supply: 4, cubes: 1 },
+    { level: 2, supply: 3, cubes: 3 },
+    { level: 3, supply: 2, cubes: 5 },
+    { level: 4, supply: 1, cubes: 6 }
   ],
   tobacco: [
-    { supply: 3, cubes: 1 },
-    { supply: 2, cubes: 2 }
+    { level: 1, supply: 3, cubes: 1 },
+    { level: 2, supply: 2, cubes: 2 },
+    { level: 3, supply: 2, cubes: 3 },
+    { level: 4, supply: 1, cubes: 4 }
   ],
-  pearls: [{ supply: 2, cubes: 1 }]
+  pearls: [
+    { level: 2, supply: 2, cubes: 1 },
+    { level: 3, supply: 1, cubes: 2 }
+  ]
 }
 
 export function producerCubes(good: Good, level: number): number {
-  const row = PRODUCER_LEVELS[good][level - 1]
+  const row = PRODUCER_LEVELS[good].find((r) => r.level === level)
   if (row === undefined) throw new Error(`${good} has no level ${level}`)
   return row.cubes
 }
 
 /**
  * Fixed prices in silver (DESIGN.md, Economy), printed beside the board. Buying at a producer
- * costs `buy.silver` per `buy.lot` goods, and a part lot costs a whole one; harbors pay `sell` each.
+ * costs `buy.silver` per `buy.lot` goods, and a part lot costs a whole one; merchant ships pay `sell` each.
  */
 export const PRICE: Record<Good, { buy: { silver: number; lot: number }; sell: number }> = {
   sugar: { buy: { silver: 1, lot: 2 }, sell: 2 },
@@ -62,14 +69,12 @@ export const PRICE: Record<Good, { buy: { silver: number; lot: number }; sell: n
 export const buyCost = (good: Good, count: number): number =>
   Math.ceil(count / PRICE[good].buy.lot) * PRICE[good].buy.silver
 
-/** Placeholders: village levels and counts and harbor counts are still open. A village's level has no rule yet. */
+/** Placeholders: village levels and counts are still open. A village's level has no rule yet. */
 export const VILLAGE_LEVELS: readonly number[] = [1, 1, 2, 2, 3, 3]
-export const HARBORS = 4
 
 export type TileFace =
   | { kind: "producer"; good: Good; level: number; side: "open" | "exhausted" }
   | { kind: "village"; level: number }
-  | { kind: "harbor" }
 
 /** One printed piece: a producer's two sides kept side by side, or a one-sided tile. */
 export type Sticker = readonly TileFace[]
@@ -78,13 +83,12 @@ const repeat = <T>(n: number, make: () => T): T[] => Array.from({ length: n }, m
 
 export const STICKERS: readonly Sticker[] = [
   ...GOODS.flatMap((good) =>
-    PRODUCER_LEVELS[good].flatMap(({ supply }, i) =>
+    PRODUCER_LEVELS[good].flatMap(({ level, supply }) =>
       repeat(supply, (): Sticker => [
-        { kind: "producer", good, level: i + 1, side: "open" },
-        { kind: "producer", good, level: i + 1, side: "exhausted" }
+        { kind: "producer", good, level, side: "open" },
+        { kind: "producer", good, level, side: "exhausted" }
       ])
     )
   ),
-  ...VILLAGE_LEVELS.map((level): Sticker => [{ kind: "village", level }]),
-  ...repeat(HARBORS, (): Sticker => [{ kind: "harbor" }])
+  ...VILLAGE_LEVELS.map((level): Sticker => [{ kind: "village", level }])
 ]

@@ -30,7 +30,7 @@ Building tiles (`/brine/print/tiles`) print the thing's name until its file land
 optional:
 
 ```
-sugar.svg   hemp.svg   tobacco.svg   pearls.svg   village.svg   harbor.svg
+sugar.svg   hemp.svg   tobacco.svg   pearls.svg   village.svg
 ```
 
 ## What kind of SVG works

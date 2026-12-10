@@ -29,3 +29,7 @@ Parked after the first self-play: movement is now a fixed hand of 4 Winds + Anch
 - **Removed, in git at 053e665:** the Skull card and 45-card pile, the starter pool and placeholder
   market Winds (`cards/decks.ts`), the ship mat's tuck columns (`TuckSlot` in
   `components/ShipMat.tsx`) and the tucked-tableau preview (`components/MatTableau.tsx`).
+
+## Harbors (removed 2026-12-09)
+
+Merchant ships took over selling, villages the shipyard. Mark: `marks/harbor.svg`.

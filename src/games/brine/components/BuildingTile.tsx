@@ -9,8 +9,8 @@ import { css } from "~/generated/styled-system/css"
  * One tile face, sized in `--u` (1mm in print), in layers. The art (the thing's mark from `marks/`
  * or, until that file lands, its name) is light and dead centre. Over it, two separate numbers: the
  * level as a roman numeral in the top-left corner, which stays white when the bottom half goes dark,
- * and a producer's cubes (what it sells per visit) in the bottom-right, filling from that corner, two
- * to a row. Numeral and cubes are ringed in paper, so they stay whole over the art and the dark half.
+ * and a producer's cubes (what it sells per visit) in the bottom-right, filling from that corner, at
+ * most two rows: two to a row up to 4 cubes, then the rows grow sideways. Numeral and cubes are ringed in paper, so they stay whole over the art and the dark half.
  * The art is outlined in paper, drawn under its fill, so it stands out against the dark half.
  */
 
@@ -21,7 +21,7 @@ const SIZE = {
   cube: 1.7,
   cubeCorner: 0.25,
   cubeGap: 0.7,
-  cubeColumns: 2,
+  cubeRows: 2,
   ring: 0.35,
   inset: 1.2,
   name: 3,
@@ -48,8 +48,10 @@ const numeral = css({ gridArea: "top", alignSelf: "start", justifySelf: "start",
 const cubeBlock = css({ gridArea: "bottom", alignSelf: "end", justifySelf: "end", display: "grid" })
 
 /** Cube `i` of `n` (1-based grid lines), filling rows from the bottom-right so a short row sits on top, away from the corner. */
+const cubeColumns = (n: number) => Math.min(n, Math.max(SIZE.cubeRows, Math.ceil(n / SIZE.cubeRows)))
+
 function cubeCell(i: number, n: number) {
-  const cols = Math.min(n, SIZE.cubeColumns)
+  const cols = cubeColumns(n)
   const rows = Math.ceil(n / cols)
   const j = n - 1 - i
   return { row: rows - Math.floor(j / cols), col: cols - (j % cols) }
@@ -69,8 +71,6 @@ function content(face: TileFace): Content {
       }
     case "village":
       return { mark: "village", label: "Village", level: face.level, cubes: 0, exhausted: false }
-    case "harbor":
-      return { mark: "harbor", label: "Harbor", level: 0, cubes: 0, exhausted: false }
   }
 }
 
@@ -145,7 +145,7 @@ export function BuildingTile({ face }: { face: TileFace | undefined }) {
         <div
           className={cubeBlock}
           style={{
-            gridTemplateColumns: `repeat(${Math.min(cubes, SIZE.cubeColumns)}, ${cubeSize})`,
+            gridTemplateColumns: `repeat(${cubeColumns(cubes)}, ${cubeSize})`,
             gap: u(SIZE.cubeGap),
             margin: u(SIZE.inset)
           }}
