@@ -5,7 +5,7 @@ import type { StructureCard } from "~/games/confluence/domain/resources"
  *
  * Synced with `Card Design Workbench.md` (Era I: In = 4..7):
  *   - Strict visual ordering: Small (Y, G, B) -> Medium (O, P) -> High (W)
- *   - No pure mono-color self-loops; mixed-input amplifiers allowed; max 4 output cubes per card
+ *   - No pure mono-color self-loops (cannot be the exact same single color on both sides); max 4 output cubes per card
  *   - `OR` input uniqueness: `1W / 1O + 1P` merges the cut `1O + 1P` input into `1W`
  *   - Aggregate audit:
  *       In  = 132 (5.50 avg) | 13Y · 13G · 13B / 8O · 8P / 1W (alt: 1O+1P)
