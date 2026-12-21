@@ -10,9 +10,9 @@ import type { StructureCard } from "~/games/confluence/domain/resources"
  *   - Aggregate audit:
  *       In  = 132 (5.50 avg) | 13Y · 13G · 13B / 8O · 8P / 1W (alt: 1O+1P)
  *       Out = 206 (8.58 avg, 1.56x, +3.08 net)
- *           = 9Y · 10G · 9B (27.2% S) / 19O · 19P (55.3% M) / 6W (17.5% W)
+ *           = 13Y · 14G · 13B (38.8% S) / 18O · 18P (52.4% M) / 3W (8.7% W)
  *   - Note on E1-13 (`1W / 1O + 1P`): `1Y + 2G + 1B` (4S) introduces a +1G drift
- *     across Smalls (`9Y · 10G · 9B`); revisit if `Any 1S` is preferred later.
+ *     across Smalls (`13Y · 14G · 13B`); revisit if `Any 1S` is preferred later.
  */
 export const ERA1_CARDS: readonly StructureCard[] = [
   // --- Input = 4 (6 cards | Out = 6, +2 net, 1.50x) ---
@@ -87,8 +87,8 @@ export const ERA1_CARDS: readonly StructureCard[] = [
       { resource: "orange", count: 1 }
     ],
     outputs: [
-      { resource: "green", count: 1 },
-      { resource: "purple", count: 2 }
+      { resource: "green", count: 2 },
+      { resource: "blue", count: 2 }
     ]
   },
   {
@@ -100,8 +100,8 @@ export const ERA1_CARDS: readonly StructureCard[] = [
       { resource: "orange", count: 1 }
     ],
     outputs: [
-      { resource: "blue", count: 1 },
-      { resource: "purple", count: 2 }
+      { resource: "yellow", count: 2 },
+      { resource: "blue", count: 2 }
     ]
   },
   {
@@ -113,8 +113,8 @@ export const ERA1_CARDS: readonly StructureCard[] = [
       { resource: "orange", count: 1 }
     ],
     outputs: [
-      { resource: "yellow", count: 1 },
-      { resource: "purple", count: 2 }
+      { resource: "yellow", count: 2 },
+      { resource: "green", count: 2 }
     ]
   },
   {
@@ -126,8 +126,8 @@ export const ERA1_CARDS: readonly StructureCard[] = [
       { resource: "purple", count: 1 }
     ],
     outputs: [
-      { resource: "blue", count: 1 },
-      { resource: "orange", count: 2 }
+      { resource: "green", count: 2 },
+      { resource: "blue", count: 2 }
     ]
   },
   {
@@ -139,8 +139,8 @@ export const ERA1_CARDS: readonly StructureCard[] = [
       { resource: "purple", count: 1 }
     ],
     outputs: [
-      { resource: "yellow", count: 1 },
-      { resource: "orange", count: 2 }
+      { resource: "yellow", count: 2 },
+      { resource: "blue", count: 2 }
     ]
   },
   {
@@ -152,8 +152,8 @@ export const ERA1_CARDS: readonly StructureCard[] = [
       { resource: "purple", count: 1 }
     ],
     outputs: [
-      { resource: "green", count: 1 },
-      { resource: "orange", count: 2 }
+      { resource: "yellow", count: 2 },
+      { resource: "green", count: 2 }
     ]
   },
 
@@ -178,24 +178,14 @@ export const ERA1_CARDS: readonly StructureCard[] = [
     code: "E1-14",
     era: 1,
     inputs: [{ resource: "orange", count: 2 }],
-    outputs: [
-      { resource: "yellow", count: 1 },
-      { resource: "green", count: 1 },
-      { resource: "blue", count: 1 },
-      { resource: "purple", count: 1 }
-    ]
+    outputs: [{ resource: "purple", count: 3 }]
   },
   {
     id: "e1-15",
     code: "E1-15",
     era: 1,
     inputs: [{ resource: "purple", count: 2 }],
-    outputs: [
-      { resource: "yellow", count: 1 },
-      { resource: "green", count: 1 },
-      { resource: "blue", count: 1 },
-      { resource: "orange", count: 1 }
-    ]
+    outputs: [{ resource: "orange", count: 3 }]
   },
   {
     id: "e1-16",
@@ -205,7 +195,8 @@ export const ERA1_CARDS: readonly StructureCard[] = [
     outputs: [
       { resource: "green", count: 1 },
       { resource: "blue", count: 1 },
-      { resource: "white", count: 1 }
+      { resource: "orange", count: 1 },
+      { resource: "purple", count: 1 }
     ]
   },
   {
@@ -216,7 +207,8 @@ export const ERA1_CARDS: readonly StructureCard[] = [
     outputs: [
       { resource: "yellow", count: 1 },
       { resource: "blue", count: 1 },
-      { resource: "white", count: 1 }
+      { resource: "orange", count: 1 },
+      { resource: "purple", count: 1 }
     ]
   },
   {
@@ -227,7 +219,8 @@ export const ERA1_CARDS: readonly StructureCard[] = [
     outputs: [
       { resource: "yellow", count: 1 },
       { resource: "green", count: 1 },
-      { resource: "white", count: 1 }
+      { resource: "orange", count: 1 },
+      { resource: "purple", count: 1 }
     ]
   },
 
