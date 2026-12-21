@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react"
 import { specimenDeck } from "~/games/confluence/cards/specimenDeck"
 import { ConverterCard } from "~/games/confluence/components/ConverterCard"
+import { PlayerMat } from "~/games/confluence/components/PlayerMat"
 import { ProsperityMedallion, ResourceToken } from "~/games/confluence/components/ResourceToken"
+import { FACTIONS, factionStarterCard } from "~/games/confluence/domain/factions"
 import {
   cardDisplayName,
+  type Era,
   ERAS,
   formatMathSummary,
   RESOURCE_ORDER,
-  RESOURCES,
-  type Era
+  RESOURCES
 } from "~/games/confluence/domain/resources"
 import { css } from "~/generated/styled-system/css"
 import { ZoomControl } from "~/shared/components/ZoomControl"
@@ -109,10 +111,41 @@ const banner = css({
   textAlign: "center"
 })
 
+const linkRow = css({
+  display: "grid",
+  gridAutoFlow: "column",
+  gap: "20px",
+  alignItems: "center",
+  justifyContent: "center"
+})
+
 const link = css({
   color: "#e5e5e5",
   fontSize: "14px",
   textDecoration: "underline"
+})
+
+const factionSection = css({
+  display: "grid",
+  justifyItems: "center",
+  gap: "16px",
+  width: "100%",
+  maxWidth: "1500px"
+})
+
+const factionPairGrid = css({
+  display: "grid",
+  gridAutoFlow: "row",
+  gap: "16px",
+  justifyItems: "center"
+})
+
+const factionPair = css({
+  display: "grid",
+  gridTemplateColumns: "auto auto",
+  gridTemplateAreas: `"card mat"`,
+  alignItems: "center",
+  gap: "14px"
 })
 
 const ERA_LIST: readonly Era[] = [1, 2, 3]
@@ -160,9 +193,39 @@ export function PreviewPage() {
 
       <div className={banner}>
         <strong>Layout specimens only:</strong> inputs and <code>In → Out</code> totals match{" "}
-        <code>Card Design Workbench</code>, but specific output colors/splits are temporary
-        placeholders for visual testing — not finalized balance.
+        <code>Card Design Workbench</code>, but specific output colors/splits are temporary placeholders for visual
+        testing — not finalized balance.
       </div>
+
+      <div className={linkRow}>
+        <a className={link} href="/confluence/print/mats">
+          Print player mats (6×4" · 2/sheet) →
+        </a>
+        <a className={link} href="/confluence/print/starters">
+          Print starter cards (#1–#8 · 1 sheet) →
+        </a>
+        <a className={link} href="/confluence/print/cards">
+          Print blueprint specimens (3×3) →
+        </a>
+      </div>
+
+      <section className={factionSection}>
+        <span className={heading}>
+          Ordered Factions (#1–#8) — 0 → 6 Starter Card + 6×4" Player Mat
+        </span>
+        <div className={factionPairGrid}>
+          {FACTIONS.map((faction) => (
+            <div key={faction.number} className={factionPair}>
+              <ConverterCard
+                card={factionStarterCard(faction)}
+                variant="trim"
+                showMath={showMath}
+              />
+              <PlayerMat faction={faction} />
+            </div>
+          ))}
+        </div>
+      </section>
 
       {selected !== undefined && (
         <ConverterCard
@@ -216,9 +279,17 @@ export function PreviewPage() {
         )
       })}
 
-      <a className={link} href="/confluence/print/cards">
-        Print sheet (US Letter landscape · 3×3) →
-      </a>
+      <div className={linkRow}>
+        <a className={link} href="/confluence/print/mats">
+          Print player mats (6×4" · 2/sheet) →
+        </a>
+        <a className={link} href="/confluence/print/starters">
+          Print starter cards (#1–#8 · 1 sheet) →
+        </a>
+        <a className={link} href="/confluence/print/cards">
+          Print blueprint specimens (3×3) →
+        </a>
+      </div>
     </div>
   )
 }

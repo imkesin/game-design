@@ -1,7 +1,7 @@
 import { specimenDeck } from "~/games/confluence/cards/specimenDeck"
 import { ConverterCard } from "~/games/confluence/components/ConverterCard"
-import { CARD_TRIM_H_MM, CARD_TRIM_W_MM } from "~/shared/print/cardSize"
 import { type CardGrid, CardSheetPage } from "~/shared/print/CardSheetPage"
+import { CARD_TRIM_H_MM, CARD_TRIM_W_MM } from "~/shared/print/cardSize"
 
 /**
  * Landscape poker cards (88×63mm) packed 3×3 on US Letter landscape
@@ -20,10 +20,8 @@ export function PrintPage() {
     <CardSheetPage
       cards={specimenDeck}
       grid={LANDSCAPE_POKER}
-      controls={<span> · Layout specimens (placeholder outputs)</span>}
-      renderCard={(card, key) => (
-        <ConverterCard key={key} card={card} variant="trim" showMath />
-      )}
+      controls={<span>· Layout specimens (placeholder outputs)</span>}
+      renderCard={(card, key) => <ConverterCard key={key} card={card} variant="trim" showMath />}
     />
   )
 }

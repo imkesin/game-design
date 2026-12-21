@@ -2,19 +2,19 @@
  * Core resource economy and card data model for Knowledge Confluence.
  *
  * 3-2-1 Knowledge Pyramid + Retained Prosperity (2 / 3 / 6 / 6):
- *   - Tier 1 Small (val 2):  Green (Food & Land), Blue (Maritime), Red (Military)
- *   - Tier 2 Medium (val 3): Yellow (Engineering), Purple (Culture & Law)
+ *   - Tier 1 Small (val 2):  Green (Food & Land), Blue (Maritime), Yellow (Engineering)
+ *   - Tier 2 Medium (val 3): Orange (Military), Purple (Culture & Law)
  *   - Tier 3 High (val 6):   White (Wisdom / Science)
  *   - Retained VP (val 6):   Prosperity (★) — never Outbound, never traded
  */
 
-export type ResourceId = "green" | "blue" | "red" | "yellow" | "purple" | "white"
+export type ResourceId = "green" | "blue" | "yellow" | "orange" | "purple" | "white"
 
 export type ResourceTier = "small" | "medium" | "high"
 
 export type ResourceSpec = {
   id: ResourceId
-  code: "G" | "B" | "R" | "Y" | "P" | "W"
+  code: "G" | "B" | "Y" | "O" | "P" | "W"
   name: string
   pillar: string
   tier: ResourceTier
@@ -52,27 +52,27 @@ export const RESOURCES: Record<ResourceId, ResourceSpec> = {
     stroke: "#0e3e5e",
     ink: "#ffffff"
   },
-  red: {
-    id: "red",
-    code: "R",
-    name: "Red",
-    pillar: "Military",
-    tier: "small",
-    value: 2,
-    fill: "#c53030",
-    stroke: "#721919",
-    ink: "#ffffff"
-  },
   yellow: {
     id: "yellow",
     code: "Y",
     name: "Yellow",
     pillar: "Engineering",
+    tier: "small",
+    value: 2,
+    fill: "#facc15",
+    stroke: "#854d0e",
+    ink: "#1c1404"
+  },
+  orange: {
+    id: "orange",
+    code: "O",
+    name: "Orange",
+    pillar: "Military",
     tier: "medium",
     value: 3,
-    fill: "#eab308",
-    stroke: "#784905",
-    ink: "#231502"
+    fill: "#ea580c",
+    stroke: "#7c2d12",
+    ink: "#ffffff"
   },
   purple: {
     id: "purple",
@@ -99,24 +99,24 @@ export const RESOURCES: Record<ResourceId, ResourceSpec> = {
 }
 
 export const RESOURCE_ORDER: readonly ResourceId[] = [
+  "yellow",
   "green",
   "blue",
-  "red",
-  "yellow",
+  "orange",
   "purple",
   "white"
 ]
 
 const RESOURCE_RANK: Record<ResourceId, number> = {
-  green: 0,
-  blue: 1,
-  red: 2,
-  yellow: 3,
+  yellow: 0,
+  green: 1,
+  blue: 2,
+  orange: 3,
   purple: 4,
   white: 5
 }
 
-/** Canonical display order: Small (G, B, R) -> Medium (Y, P) -> High (W). */
+/** Canonical display order: Small (Y, G, B) -> Medium (O, P) -> High (W). */
 export function sortResourceGroups(groups: readonly ResourceGroup[]): ResourceGroup[] {
   return [...groups].sort((a, b) => RESOURCE_RANK[a.resource] - RESOURCE_RANK[b.resource])
 }
@@ -126,15 +126,16 @@ export type ResourceGroup = {
   count: number
 }
 
-export type Era = 1 | 2 | 3
+export type Era = 0 | 1 | 2 | 3
 
 export type EraSpec = {
   era: Era
-  roman: "I" | "II" | "III"
+  roman: "S" | "I" | "II" | "III"
   label: string
 }
 
 export const ERAS: Record<Era, EraSpec> = {
+  0: { era: 0, roman: "S", label: "Starter" },
   1: { era: 1, roman: "I", label: "Era I" },
   2: { era: 2, roman: "II", label: "Era II" },
   3: { era: 3, roman: "III", label: "Era III" }
@@ -147,8 +148,12 @@ export type StructureCard = {
   /** Final thematic structure name (omit until themed in Card Design Workbench). */
   name?: string
   era: Era
-  /** Inbound cubes required to activate (Blueprint decks: In = 4..18, <= 5 cubes, <= 2 colors). */
+  /** Optional corner badge override (e.g. `#1`..`#8` for faction starter cards). */
+  badge?: string
+  /** Inbound cubes required to activate (empty for 0-cost baseline converters). */
   inputs: readonly ResourceGroup[]
+  /** Optional alternative input set (`inputs` OR `altInputs`, rendered with a centered `/` OR divider). */
+  altInputs?: readonly ResourceGroup[]
   /** Outbound cubes produced (trade-only; never includes any input color). */
   outputs: readonly ResourceGroup[]
   /** Retained Prosperity tokens (★ = 6 VP each, permanent, never traded). */

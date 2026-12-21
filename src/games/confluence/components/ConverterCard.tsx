@@ -3,10 +3,10 @@ import {
   cardDisplayName,
   ERAS,
   formatMathSummary,
-  RESOURCES,
-  sortResourceGroups,
   type ResourceGroup,
+  RESOURCES,
   type ResourceTier,
+  sortResourceGroups,
   type StructureCard
 } from "~/games/confluence/domain/resources"
 import { css, cx } from "~/generated/styled-system/css"
@@ -18,8 +18,11 @@ import { Guides } from "~/shared/components/Guides"
  * Universal token layout rule:
  *   - Tokens are arranged left-to-right into ordered tier columns:
  *       Small (8mm) -> Medium (12mm) -> Large (24mm) -> VP (★)
- *   - Multiple colors of the same size stack vertically inside their tier column.
+ *   - Multiple colors of the same size stack top-to-bottom in strict order:
+ *       Yellow -> Green -> Blue (Small) · Orange -> Purple (Medium)
  *   - All columns, tokens, and the conversion arrow are vertically centered.
+ *   - Alternative (`OR`) inputs split into two centered columns separated by a
+ *     thin diagonal slash with a white-knockout upright `OR` label.
  */
 
 export type CardVariant = "bleed" | "trim"
@@ -99,12 +102,36 @@ const mathText = css({
 const eraNumeral = css({
   gridArea: "era",
   alignSelf: "start",
-  fontFamily: 'Georgia, "Times New Roman", serif',
+  fontFamily: "Georgia, \"Times New Roman\", serif",
   fontSize: "calc(4.3 * var(--u))",
   fontWeight: 800,
   letterSpacing: "0.02em",
   lineHeight: 1.05,
   color: "#0f172a"
+})
+
+const starterBadge = css({
+  gridArea: "era",
+  alignSelf: "start",
+  display: "grid",
+  placeItems: "center",
+  paddingInline: "calc(2 * var(--u))",
+  paddingBlock: "calc(0.9 * var(--u))",
+  borderRadius: "calc(1.2 * var(--u))",
+  background: "#0f172a",
+  color: "#ffffff",
+  fontSize: "calc(3.4 * var(--u))",
+  fontWeight: 900,
+  letterSpacing: "0.04em",
+  lineHeight: 1
+})
+
+const zeroInput = css({
+  fontSize: "calc(11 * var(--u))",
+  fontWeight: 900,
+  lineHeight: 1,
+  color: "#94a3b8",
+  fontVariantNumeric: "tabular-nums"
 })
 
 // --- Open Equation Stage ---
@@ -160,6 +187,32 @@ const tierColumn = css({
   rowGap: "calc(1.8 * var(--u))"
 })
 
+const orInputGrid = css({
+  display: "grid",
+  gridTemplateColumns: "auto calc(9.5 * var(--u)) auto",
+  gridTemplateAreas: `"optA slash optB"`,
+  alignItems: "center",
+  justifyItems: "center"
+})
+
+const orOptA = css({
+  gridArea: "optA",
+  display: "grid",
+  placeItems: "center"
+})
+
+const orSlashArea = css({
+  gridArea: "slash",
+  display: "grid",
+  placeItems: "center"
+})
+
+const orOptB = css({
+  gridArea: "optB",
+  display: "grid",
+  placeItems: "center"
+})
+
 function TierColumns({
   groups,
   prosperity = 0
@@ -168,9 +221,9 @@ function TierColumns({
   prosperity?: number
 }) {
   const sorted = sortResourceGroups(groups)
-  const columns = TIER_ORDER.map((tier) =>
-    sorted.filter((g) => RESOURCES[g.resource].tier === tier)
-  ).filter((col) => col.length > 0)
+  const columns = TIER_ORDER.map((tier) => sorted.filter((g) => RESOURCES[g.resource].tier === tier)).filter((col) =>
+    col.length > 0
+  )
 
   const hasVP = prosperity > 0
   if (columns.length === 0 && !hasVP) return null
@@ -181,9 +234,7 @@ function TierColumns({
     <div className={columnsRow}>
       {columns.map((col) => (
         <div key={RESOURCES[col[0]!.resource].tier} className={tierColumn}>
-          {col.map((g) => (
-            <ResourceToken key={g.resource} resource={g.resource} count={g.count} />
-          ))}
+          {col.map((g) => <ResourceToken key={g.resource} resource={g.resource} count={g.count} />)}
         </div>
       ))}
       {hasVP && (
@@ -192,6 +243,46 @@ function TierColumns({
         </div>
       )}
     </div>
+  )
+}
+
+/** Centered diagonal slash with upright white-knockout `OR` label. */
+function OrSlashDivider() {
+  return (
+    <svg
+      style={{
+        display: "block",
+        width: "calc(6 * var(--u))",
+        height: "calc(10.5 * var(--u))",
+        pointerEvents: "none"
+      }}
+      viewBox="0 0 24 42"
+      aria-label="or"
+    >
+      <line
+        x1="18.5"
+        y1="2"
+        x2="5.5"
+        y2="40"
+        stroke="#94a3b8"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <rect x="3" y="13.5" width="18" height="15" fill="#ffffff" />
+      <text
+        x="12"
+        y="21"
+        dy="0.35em"
+        textAnchor="middle"
+        fill="#64748b"
+        fontSize="7.6"
+        fontWeight="800"
+        letterSpacing="0.06em"
+        fontFamily="system-ui, -apple-system, sans-serif"
+      >
+        OR
+      </text>
+    </svg>
   )
 }
 
@@ -224,20 +315,40 @@ export function ConverterCard({
 }) {
   const era = ERAS[card.era]
   const prosperity = card.prosperity ?? 0
+  const isStarter = card.era === 0
+  const badgeText = card.badge ?? era.roman
+
+  const hasAltInputs = card.altInputs !== undefined && card.altInputs.length > 0
 
   return (
     <div className={cx(cardFrame, variant === "bleed" ? bleedFrame : trimFrame)}>
       <header className={headerGrid}>
         <div className={titleText}>{cardDisplayName(card)}</div>
         {showMath && <div className={mathText}>{formatMathSummary(card)}</div>}
-        <div className={eraNumeral} aria-label={era.label}>
-          {era.roman}
+        <div className={isStarter ? starterBadge : eraNumeral} aria-label={era.label}>
+          {badgeText}
         </div>
       </header>
 
       <main className={stageGrid}>
         <div className={inputArea}>
-          <TierColumns groups={card.inputs} />
+          {card.inputs.length === 0
+            ? <span className={zeroInput} aria-label="Zero input">0</span>
+            : hasAltInputs
+            ? (
+              <div className={orInputGrid}>
+                <div className={orOptA}>
+                  <TierColumns groups={card.inputs} />
+                </div>
+                <div className={orSlashArea}>
+                  <OrSlashDivider />
+                </div>
+                <div className={orOptB}>
+                  <TierColumns groups={card.altInputs!} />
+                </div>
+              </div>
+            )
+            : <TierColumns groups={card.inputs} />}
         </div>
 
         <div className={arrowArea}>

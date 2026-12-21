@@ -18,7 +18,7 @@ export const specimenDeck: readonly StructureCard[] = [
     era: 1,
     inputs: [{ resource: "green", count: 2 }],
     outputs: [
-      { resource: "yellow", count: 1 },
+      { resource: "orange", count: 1 },
       { resource: "purple", count: 1 }
     ]
   },
@@ -28,7 +28,7 @@ export const specimenDeck: readonly StructureCard[] = [
     era: 1,
     inputs: [
       { resource: "blue", count: 1 },
-      { resource: "red", count: 1 }
+      { resource: "yellow", count: 1 }
     ],
     outputs: [{ resource: "white", count: 1 }]
   },
@@ -37,7 +37,7 @@ export const specimenDeck: readonly StructureCard[] = [
     code: "Card 03",
     era: 1,
     inputs: [
-      { resource: "yellow", count: 1 },
+      { resource: "orange", count: 1 },
       { resource: "green", count: 1 }
     ],
     outputs: [
@@ -51,7 +51,7 @@ export const specimenDeck: readonly StructureCard[] = [
     era: 1,
     inputs: [{ resource: "green", count: 3 }],
     outputs: [
-      { resource: "yellow", count: 2 },
+      { resource: "orange", count: 2 },
       { resource: "purple", count: 1 }
     ]
   },
@@ -60,11 +60,14 @@ export const specimenDeck: readonly StructureCard[] = [
     code: "Card 05",
     era: 1,
     inputs: [{ resource: "white", count: 1 }],
+    altInputs: [
+      { resource: "orange", count: 1 },
+      { resource: "purple", count: 1 }
+    ],
     outputs: [
       { resource: "yellow", count: 1 },
-      { resource: "green", count: 1 },
-      { resource: "blue", count: 1 },
-      { resource: "red", count: 1 }
+      { resource: "green", count: 2 },
+      { resource: "blue", count: 1 }
     ]
   },
   {
@@ -77,7 +80,7 @@ export const specimenDeck: readonly StructureCard[] = [
     ],
     outputs: [
       { resource: "white", count: 1 },
-      { resource: "yellow", count: 1 },
+      { resource: "orange", count: 1 },
       { resource: "green", count: 1 }
     ]
   },
@@ -87,10 +90,10 @@ export const specimenDeck: readonly StructureCard[] = [
     id: "e2-in8-mono",
     code: "Card 07",
     era: 2,
-    inputs: [{ resource: "red", count: 4 }],
+    inputs: [{ resource: "yellow", count: 4 }],
     outputs: [
       { resource: "white", count: 1 },
-      { resource: "yellow", count: 1 },
+      { resource: "orange", count: 1 },
       { resource: "blue", count: 2 }
     ]
   },
@@ -99,7 +102,7 @@ export const specimenDeck: readonly StructureCard[] = [
     code: "Card 08",
     era: 2,
     inputs: [
-      { resource: "yellow", count: 2 },
+      { resource: "orange", count: 2 },
       { resource: "blue", count: 1 }
     ],
     outputs: [
@@ -114,7 +117,7 @@ export const specimenDeck: readonly StructureCard[] = [
     inputs: [{ resource: "purple", count: 3 }],
     outputs: [
       { resource: "white", count: 2 },
-      { resource: "yellow", count: 1 }
+      { resource: "orange", count: 1 }
     ]
   },
   {
@@ -122,7 +125,7 @@ export const specimenDeck: readonly StructureCard[] = [
     code: "Card 10",
     era: 2,
     inputs: [
-      { resource: "yellow", count: 2 },
+      { resource: "orange", count: 2 },
       { resource: "green", count: 2 }
     ],
     outputs: [{ resource: "white", count: 2 }],
@@ -133,7 +136,7 @@ export const specimenDeck: readonly StructureCard[] = [
     code: "Card 11",
     era: 2,
     inputs: [
-      { resource: "yellow", count: 1 },
+      { resource: "orange", count: 1 },
       { resource: "green", count: 4 }
     ],
     outputs: [
@@ -160,7 +163,7 @@ export const specimenDeck: readonly StructureCard[] = [
     code: "Card 13",
     era: 3,
     inputs: [
-      { resource: "yellow", count: 3 },
+      { resource: "orange", count: 3 },
       { resource: "green", count: 2 }
     ],
     outputs: [{ resource: "blue", count: 1 }],
@@ -172,9 +175,9 @@ export const specimenDeck: readonly StructureCard[] = [
     era: 3,
     inputs: [
       { resource: "white", count: 2 },
-      { resource: "red", count: 1 }
+      { resource: "yellow", count: 1 }
     ],
-    outputs: [{ resource: "yellow", count: 1 }],
+    outputs: [{ resource: "orange", count: 1 }],
     prosperity: 4
   },
   {
@@ -183,7 +186,7 @@ export const specimenDeck: readonly StructureCard[] = [
     era: 3,
     inputs: [
       { resource: "white", count: 2 },
-      { resource: "yellow", count: 1 }
+      { resource: "orange", count: 1 }
     ],
     outputs: [],
     prosperity: 5
@@ -213,7 +216,7 @@ export const specimenDeck: readonly StructureCard[] = [
     era: 3,
     inputs: [
       { resource: "white", count: 1 },
-      { resource: "yellow", count: 4 }
+      { resource: "orange", count: 4 }
     ],
     outputs: [
       { resource: "purple", count: 2 },

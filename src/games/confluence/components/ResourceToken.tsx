@@ -1,12 +1,12 @@
-import { RESOURCES, type ResourceId } from "~/games/confluence/domain/resources"
+import { type ResourceId, RESOURCES } from "~/games/confluence/domain/resources"
 import { css } from "~/generated/styled-system/css"
 
 /**
  * 1:1 physical-scale resource tokens rendered in card-unit millimetres (`--u`).
  *
  * Exact outer inked bounds mirror the 3 : 2 : 1 physical proportions:
- *   - Small (G/B/R, val 2):   8.0 × 8.0mm rounded square
- *   - Medium (Y/P, val 3):    12.0 × 12.0mm rounded square
+ *   - Small (G/B/Y, val 2):   8.0 × 8.0mm rounded square
+ *   - Medium (O/P, val 3):    12.0 × 12.0mm rounded square
  *   - High (W, val 6):        12.0 × 24.0mm rounded column
  *   - Prosperity (★, val 6):  spiky black 10-point starburst
  *
