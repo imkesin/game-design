@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { ERA1_CARDS } from "~/games/confluence/cards/era1Deck"
 import { specimenDeck } from "~/games/confluence/cards/specimenDeck"
 import { ConverterCard } from "~/games/confluence/components/ConverterCard"
 import { PlayerMat } from "~/games/confluence/components/PlayerMat"
@@ -148,14 +149,15 @@ const factionPair = css({
   gap: "14px"
 })
 
-const ERA_LIST: readonly Era[] = [1, 2, 3]
+const ALL_PREVIEW_CARDS = [...ERA1_CARDS, ...specimenDeck]
+const SPECIMEN_ERAS: readonly Era[] = [2, 3]
 
 export function PreviewPage() {
   const [zoom, setZoom] = useState(2.2)
   const [showGuides, setShowGuides] = useState(true)
   const [showMath, setShowMath] = useState(true)
-  const [selectedId, setSelectedId] = useState(specimenDeck[0]?.id)
-  const selected = specimenDeck.find((c) => c.id === selectedId) ?? specimenDeck[0]
+  const [selectedId, setSelectedId] = useState(ALL_PREVIEW_CARDS[0]?.id)
+  const selected = ALL_PREVIEW_CARDS.find((c) => c.id === selectedId) ?? ALL_PREVIEW_CARDS[0]
 
   useEffect(() => {
     document.documentElement.style.setProperty("--u", `${zoom}mm`)
@@ -183,7 +185,7 @@ export function PreviewPage() {
           value={selectedId}
           onChange={(e) => setSelectedId(e.target.value)}
         >
-          {specimenDeck.map((c) => (
+          {ALL_PREVIEW_CARDS.map((c) => (
             <option key={c.id} value={c.id}>
               {ERAS[c.era].label} — {cardDisplayName(c)} ({formatMathSummary(c)})
             </option>
@@ -192,9 +194,8 @@ export function PreviewPage() {
       </div>
 
       <div className={banner}>
-        <strong>Layout specimens only:</strong> inputs and <code>In → Out</code> totals match{" "}
-        <code>Card Design Workbench</code>, but specific output colors/splits are temporary placeholders for visual
-        testing — not finalized balance.
+        <strong>Deck status:</strong> Era I (24 cards) reflects the v1 baseline from{" "}
+        <code>Card Design Workbench</code>. Era II &amp; III remain layout specimens with temporary placeholder outputs.
       </div>
 
       <div className={linkRow}>
@@ -204,8 +205,11 @@ export function PreviewPage() {
         <a className={link} href="/confluence/print/starters">
           Print starter cards (#1–#8 · 1 sheet) →
         </a>
+        <a className={link} href="/confluence/print/era1">
+          Print Era I deck (24 cards · 3×3) →
+        </a>
         <a className={link} href="/confluence/print/cards">
-          Print blueprint specimens (3×3) →
+          Print Era II–III specimens (12 cards · 3×3) →
         </a>
       </div>
 
@@ -255,7 +259,25 @@ export function PreviewPage() {
         </div>
       </div>
 
-      {ERA_LIST.map((era) => {
+      <div
+        style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}
+      >
+        <span className={heading}>
+          Era I v1 Baseline — {ERA1_CARDS.length} cards
+        </span>
+        <div className={cardGrid}>
+          {ERA1_CARDS.map((card) => (
+            <ConverterCard
+              key={card.id}
+              card={card}
+              variant="trim"
+              showMath={showMath}
+            />
+          ))}
+        </div>
+      </div>
+
+      {SPECIMEN_ERAS.map((era) => {
         const cards = specimenDeck.filter((c) => c.era === era)
         return (
           <div
@@ -263,7 +285,7 @@ export function PreviewPage() {
             style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}
           >
             <span className={heading}>
-              {ERAS[era].label} Specimens — {cards.length} cards
+              {ERAS[era].label} Layout Specimens (Placeholder Outputs) — {cards.length} cards
             </span>
             <div className={cardGrid}>
               {cards.map((card) => (
@@ -286,8 +308,11 @@ export function PreviewPage() {
         <a className={link} href="/confluence/print/starters">
           Print starter cards (#1–#8 · 1 sheet) →
         </a>
+        <a className={link} href="/confluence/print/era1">
+          Print Era I deck (24 cards · 3×3) →
+        </a>
         <a className={link} href="/confluence/print/cards">
-          Print blueprint specimens (3×3) →
+          Print Era II–III specimens (12 cards · 3×3) →
         </a>
       </div>
     </div>

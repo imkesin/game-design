@@ -20,7 +20,7 @@ export function PrintPage() {
     <CardSheetPage
       cards={specimenDeck}
       grid={LANDSCAPE_POKER}
-      controls={<span>· Layout specimens (placeholder outputs)</span>}
+      controls={<span>· Era II–III layout specimens (placeholder outputs)</span>}
       renderCard={(card, key) => <ConverterCard key={key} card={card} variant="trim" showMath />}
     />
   )

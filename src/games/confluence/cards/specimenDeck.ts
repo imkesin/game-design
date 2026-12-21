@@ -1,90 +1,16 @@
 import type { StructureCard } from "~/games/confluence/domain/resources"
 
 /**
- * LAYOUT SPECIMENS ONLY — PLACEHOLDER OUTPUTS.
+ * LAYOUT SPECIMENS ONLY — PLACEHOLDER OUTPUTS (ERA II & ERA III).
  *
- * 18-card layout stress-test set (2 US Letter landscape sheets at 3×3):
+ * Era I now lives in `era1Deck.ts` (full 24-card v1 baseline).
+ * This file holds the remaining 12 Era II / Era III layout stress-test cards:
  *   - Inputs & `In -> Out` value targets match kept (✅) rows in `Card Design Workbench.md`
  *   - Specific output colors/splits are TEMPORARY PLACEHOLDERS to test card layout
- *     (1..4 colors, hybrids, pure VP). Real balanced outputs have NOT been assigned yet.
- *   - No fake thematic names (`CARD 01`..`CARD 18` until themed).
- *   - Zero `In = 0` cards (free `0 -> 6` baselines live on Faction Mats #1-#8).
+ *     (1..4 colors, hybrids, pure VP). Real Era II & III outputs have NOT been assigned yet.
+ *   - Zero `In = 0` cards (free `0 -> 6` baselines live on Faction Starter Cards #1-#8).
  */
 export const specimenDeck: readonly StructureCard[] = [
-  // --- Era I (In = 4..7 | pure knowledge cubes, no ★) ---
-  {
-    id: "e1-in4-mono",
-    code: "Card 01",
-    era: 1,
-    inputs: [{ resource: "green", count: 2 }],
-    outputs: [
-      { resource: "orange", count: 1 },
-      { resource: "purple", count: 1 }
-    ]
-  },
-  {
-    id: "e1-in4-pair",
-    code: "Card 02",
-    era: 1,
-    inputs: [
-      { resource: "blue", count: 1 },
-      { resource: "yellow", count: 1 }
-    ],
-    outputs: [{ resource: "white", count: 1 }]
-  },
-  {
-    id: "e1-in5-mix",
-    code: "Card 03",
-    era: 1,
-    inputs: [
-      { resource: "orange", count: 1 },
-      { resource: "green", count: 1 }
-    ],
-    outputs: [
-      { resource: "white", count: 1 },
-      { resource: "blue", count: 1 }
-    ]
-  },
-  {
-    id: "e1-in6-mono",
-    code: "Card 04",
-    era: 1,
-    inputs: [{ resource: "green", count: 3 }],
-    outputs: [
-      { resource: "orange", count: 2 },
-      { resource: "purple", count: 1 }
-    ]
-  },
-  {
-    id: "e1-in6-white-valve",
-    code: "Card 05",
-    era: 1,
-    inputs: [{ resource: "white", count: 1 }],
-    altInputs: [
-      { resource: "orange", count: 1 },
-      { resource: "purple", count: 1 }
-    ],
-    outputs: [
-      { resource: "yellow", count: 1 },
-      { resource: "green", count: 2 },
-      { resource: "blue", count: 1 }
-    ]
-  },
-  {
-    id: "e1-in7-capstone",
-    code: "Card 06",
-    era: 1,
-    inputs: [
-      { resource: "purple", count: 1 },
-      { resource: "blue", count: 2 }
-    ],
-    outputs: [
-      { resource: "white", count: 1 },
-      { resource: "orange", count: 1 },
-      { resource: "green", count: 1 }
-    ]
-  },
-
   // --- Era II (In = 8..11 | White/Medium ramp + light ★ hybrids) ---
   {
     id: "e2-in8-mono",
