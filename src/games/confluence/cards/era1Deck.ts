@@ -5,7 +5,7 @@ import type { StructureCard } from "~/games/confluence/domain/resources"
  *
  * Synced with `Card Design Workbench.md` (Era I: In = 4..7):
  *   - Strict visual ordering: Small (Y, G, B) -> Medium (O, P) -> High (W)
- *   - Zero self-color outputs; max 4 output cubes per card
+ *   - No pure mono-color self-loops; mixed-input amplifiers allowed; max 4 output cubes per card
  *   - `OR` input uniqueness: `1W / 1O + 1P` merges the cut `1O + 1P` input into `1W`
  *   - Aggregate audit:
  *       In  = 132 (5.50 avg) | 13Y · 13G · 13B / 8O · 8P / 1W (alt: 1O+1P)
@@ -21,10 +21,7 @@ export const ERA1_CARDS: readonly StructureCard[] = [
     code: "E1-01",
     era: 1,
     inputs: [{ resource: "yellow", count: 2 }],
-    outputs: [
-      { resource: "orange", count: 1 },
-      { resource: "purple", count: 1 }
-    ]
+    outputs: [{ resource: "orange", count: 2 }]
   },
   {
     id: "e1-02",
@@ -41,10 +38,7 @@ export const ERA1_CARDS: readonly StructureCard[] = [
     code: "E1-03",
     era: 1,
     inputs: [{ resource: "blue", count: 2 }],
-    outputs: [
-      { resource: "orange", count: 1 },
-      { resource: "purple", count: 1 }
-    ]
+    outputs: [{ resource: "purple", count: 2 }]
   },
   {
     id: "e1-04",
@@ -195,8 +189,7 @@ export const ERA1_CARDS: readonly StructureCard[] = [
     outputs: [
       { resource: "green", count: 1 },
       { resource: "blue", count: 1 },
-      { resource: "orange", count: 1 },
-      { resource: "purple", count: 1 }
+      { resource: "orange", count: 2 }
     ]
   },
   {
@@ -219,8 +212,7 @@ export const ERA1_CARDS: readonly StructureCard[] = [
     outputs: [
       { resource: "yellow", count: 1 },
       { resource: "green", count: 1 },
-      { resource: "orange", count: 1 },
-      { resource: "purple", count: 1 }
+      { resource: "purple", count: 2 }
     ]
   },
 
@@ -235,7 +227,7 @@ export const ERA1_CARDS: readonly StructureCard[] = [
     ],
     outputs: [
       { resource: "blue", count: 1 },
-      { resource: "purple", count: 3 }
+      { resource: "orange", count: 3 }
     ]
   },
   {
@@ -248,7 +240,7 @@ export const ERA1_CARDS: readonly StructureCard[] = [
     ],
     outputs: [
       { resource: "yellow", count: 1 },
-      { resource: "purple", count: 3 }
+      { resource: "orange", count: 3 }
     ]
   },
   {
@@ -261,7 +253,7 @@ export const ERA1_CARDS: readonly StructureCard[] = [
     ],
     outputs: [
       { resource: "green", count: 1 },
-      { resource: "purple", count: 3 }
+      { resource: "orange", count: 3 }
     ]
   },
   {
@@ -274,7 +266,7 @@ export const ERA1_CARDS: readonly StructureCard[] = [
     ],
     outputs: [
       { resource: "green", count: 1 },
-      { resource: "orange", count: 3 }
+      { resource: "purple", count: 3 }
     ]
   },
   {
@@ -287,7 +279,7 @@ export const ERA1_CARDS: readonly StructureCard[] = [
     ],
     outputs: [
       { resource: "blue", count: 1 },
-      { resource: "orange", count: 3 }
+      { resource: "purple", count: 3 }
     ]
   },
   {
@@ -300,7 +292,7 @@ export const ERA1_CARDS: readonly StructureCard[] = [
     ],
     outputs: [
       { resource: "yellow", count: 1 },
-      { resource: "orange", count: 3 }
+      { resource: "purple", count: 3 }
     ]
   }
 ]

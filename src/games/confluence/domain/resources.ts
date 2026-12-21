@@ -154,7 +154,7 @@ export type StructureCard = {
   inputs: readonly ResourceGroup[]
   /** Optional alternative input set (`inputs` OR `altInputs`, rendered with a centered `/` OR divider). */
   altInputs?: readonly ResourceGroup[]
-  /** Outbound cubes produced (trade-only; never includes any input color). */
+  /** Outbound cubes produced (trade-only; avoid pure mono-color self-loops, mixed amplifiers allowed). */
   outputs: readonly ResourceGroup[]
   /** Retained Prosperity tokens (★ = 6 VP each, permanent, never traded). */
   prosperity?: number
