@@ -108,10 +108,6 @@ export function factionDisplayName(faction: Faction): string {
   return faction.name ?? `Faction ${faction.number}`
 }
 
-export function factionPlayerBadge(faction: Faction): string {
-  return faction.minPlayers === 8 ? "8P" : `${faction.minPlayers}P+`
-}
-
 export function factionStarterCard(faction: Faction): StructureCard {
   return {
     id: `starter-${faction.number}`,
