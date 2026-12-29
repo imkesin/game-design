@@ -6,6 +6,7 @@ import { fated } from "./fated"
 import { fiber } from "./fiber"
 import { graft } from "./graft"
 import { meepleSyrup } from "./meeple-syrup"
+import { mutual } from "./mutual"
 import { regolith } from "./regolith"
 import { relativism } from "./relativism"
 import { revival } from "./revival"
@@ -23,5 +24,6 @@ export const games: Record<string, Game> = {
   [revival.id]: revival,
   [fiber.id]: fiber,
   [brine.id]: brine,
-  [confluence.id]: confluence
+  [confluence.id]: confluence,
+  [mutual.id]: mutual
 }

@@ -10,6 +10,7 @@
     "map:build": "tsx src/games/civil-service/map/build.ts",
     "tp:map:build": "tsx src/games/tigers-path/map/build.ts",
     "brine:gen": "tsx src/games/brine/gen/generate.node.ts",
+    "mutual:sim": "tsx src/games/mutual/sim/sweep.node.ts",
     "tp:map:paint": "tsx src/games/tigers-path/map/paint.node.ts",
     "lint": "oxlint && dprint check",
     "lint:fix": "oxlint --fix && dprint fmt",
