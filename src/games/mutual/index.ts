@@ -8,7 +8,7 @@ import { MUTUAL_THEME_ID } from "./theme"
 
 export const mutual: Game = {
   id: MUTUAL_THEME_ID,
-  name: "Mutual",
+  name: "Surety",
   routes: {
     "/": PreviewPage,
     "/print/board": BoardPrintPage,

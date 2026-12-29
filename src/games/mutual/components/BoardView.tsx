@@ -1,220 +1,110 @@
-import { ArrowRight, Droplets, Flame, Shield, Trees, Wind } from "lucide-react"
 import {
+  BOARD_BOTTOM_GAP_MM,
+  BOARD_BOTTOM_H_MM,
   BOARD_COLS,
+  BOARD_FOREST_H_MM,
+  BOARD_FOREST_W_MM,
   BOARD_H_MM,
+  BOARD_PAD_X_MM,
+  BOARD_PAD_Y_MM,
+  BOARD_RAIL_GAP_MM,
+  BOARD_RAIL_W_MM,
   BOARD_ROWS,
   BOARD_W_MM,
+  BOARD_WEATHER_GAP_MM,
+  BOARD_WEATHER_H_MM,
   CELL_MM,
   COTTAGE_SPOTS,
   DAMAGE_CURVE,
   FIRE_RISK_START_INDEX,
   FIRE_RISK_TRACK,
-  isLake,
   REINSURANCE_TRACK,
   ROUND_TRACK
 } from "~/games/mutual/domain/board"
 import { css } from "~/generated/styled-system/css"
 
 /**
- * Full Mutual main board rendered at exact physical dimensions (440mm × 330mm via `--u`).
- *
- * Geometry guarantees clean 2×2 US Letter Landscape tiling with seams strictly on grid edges:
- *   Columns (440mm):  6mm pad | 14mm rowLabels | 360mm (9 × 40mm forest) | 6mm gap | 48mm rightRail | 6mm pad
- *                     └── West half = 6 + 14 + 200 (Cols 1-5) = 220mm ──┘└── East half = 160 + 6 + 48 + 6 = 220mm ──┘
- *   Rows (330mm):     8mm pad | 22mm topTrack | 240mm (6 × 40mm forest) | 8mm gap | 44mm bottomTracks | 8mm pad
- *                     └── North half = 8 + 22 + 120 (Rows 1-3) = 150mm ─┘└── South half = 120 + 8 + 44 + 8 = 180mm ─┘
- *
- * Every forest square is an exact 40mm × 40mm (`calc(40 * var(--u))`), with 2 subtle tree-cube
- * landing spots centered inside so 1-tree vs 2-tree hotspots read instantly across the table.
- * All 40 interior intersections sit cleanly on the 8×5 grid corners as paired Bus-style
- * [Cottage Spot + Price Chip Spot] clearings numbered #1–#40.
+ * Full Surety main board rendered at exact physical dimensions (521mm × 395mm via `--u`).
+ * Built in pure print-friendly grayscale using CSS Grid + `grid-template-areas`:
+ *   - `weather`: Top Wind Track (9 columns, wind icon in Box 1, eastward divider arrows, separated by 5mm white gap)
+ *   - `forest`:  9×6 open 50×50mm grid (no fixed lakes, no square icons, gently thicker Row 3|4 midline)
+ *                with 40 vertically-numbered (#1–#40) centered 11×13mm house outlines (1.5mm light-gray stroke)
+ *   - `bottom`:  Perceived Fire Risk Track + Reinsurance Track (flush left & right with the forest grid)
+ *   - `rail`:    SURETY title, 6-Round Track, Fire Claims, and Forest Costs
  */
 
 const boardRoot = css({
   position: "relative",
   boxSizing: "border-box",
-  background: "#f7f5ee",
-  border: "0.5mm solid #44403c",
+  background: "#ffffff",
+  border: "0.55mm solid #525252",
   display: "grid",
-  gridTemplateColumns: "calc(14 * var(--u)) calc(360 * var(--u)) calc(6 * var(--u)) calc(48 * var(--u))",
-  gridTemplateRows: "calc(22 * var(--u)) calc(240 * var(--u)) calc(8 * var(--u)) calc(44 * var(--u))",
-  gridTemplateAreas: `"corner weather . rail" "rows forest . rail" ". . . rail" "bottom bottom . rail"`,
-  padding: "calc(8 * var(--u)) calc(6 * var(--u))",
+  gridTemplateColumns:
+    `calc(${BOARD_FOREST_W_MM} * var(--u)) calc(${BOARD_RAIL_GAP_MM} * var(--u)) calc(${BOARD_RAIL_W_MM} * var(--u))`,
+  gridTemplateRows:
+    `calc(${BOARD_WEATHER_H_MM} * var(--u)) calc(${BOARD_WEATHER_GAP_MM} * var(--u)) calc(${BOARD_FOREST_H_MM} * var(--u)) calc(${BOARD_BOTTOM_GAP_MM} * var(--u)) calc(${BOARD_BOTTOM_H_MM} * var(--u))`,
+  gridTemplateAreas: `
+    "weather . brand"
+    ". . ."
+    "forest . rail"
+    ". . rail"
+    "bottom . rail"
+  `,
+  padding: `calc(${BOARD_PAD_Y_MM} * var(--u)) calc(${BOARD_PAD_X_MM} * var(--u))`,
   fontFamily: "system-ui, -apple-system, sans-serif",
-  color: "#1c1917"
-})
-
-const cornerArea = css({
-  gridArea: "corner",
-  display: "grid",
-  placeItems: "center",
-  color: "#57534e"
+  color: "#171717"
 })
 
 const weatherTrackArea = css({
   gridArea: "weather",
-  display: "grid",
-  gridTemplateColumns: "repeat(9, calc(40 * var(--u)))",
-  alignItems: "stretch",
-  border: "0.35mm solid #78716c",
-  borderRadius: "calc(2 * var(--u))",
-  background: "#eef2f6",
+  position: "relative",
+  border: "0.45mm solid #737373",
+  borderRadius: "calc(2.2 * var(--u))",
+  background: "#f2f2f2",
   overflow: "hidden"
-})
-
-const weatherColCell = css({
-  display: "grid",
-  gridTemplateColumns: "1fr auto",
-  alignItems: "center",
-  padding: "0 calc(2.5 * var(--u))",
-  borderRight: "0.25mm dashed #94a3b8",
-  fontSize: "calc(3.2 * var(--u))",
-  fontWeight: 800,
-  color: "#334155"
-})
-
-const rowGuideArea = css({
-  gridArea: "rows",
-  display: "grid",
-  gridTemplateRows: "repeat(6, calc(40 * var(--u)))",
-  alignItems: "center",
-  justifyItems: "center"
-})
-
-const rowLabelBadge = css({
-  width: "calc(8.5 * var(--u))",
-  height: "calc(8.5 * var(--u))",
-  borderRadius: "999px",
-  border: "0.3mm solid #a8a29e",
-  background: "#ffffff",
-  display: "grid",
-  placeItems: "center",
-  fontSize: "calc(3.8 * var(--u))",
-  fontWeight: 800,
-  color: "#44403c"
 })
 
 const forestArea = css({
   gridArea: "forest",
   position: "relative",
-  width: "calc(360 * var(--u))",
-  height: "calc(240 * var(--u))",
+  width: `calc(${BOARD_FOREST_W_MM} * var(--u))`,
+  height: `calc(${BOARD_FOREST_H_MM} * var(--u))`,
   display: "grid",
-  gridTemplateColumns: "repeat(9, calc(40 * var(--u)))",
-  gridTemplateRows: "repeat(6, calc(40 * var(--u)))",
-  border: "0.5mm solid #44403c",
-  background: "#eef5e8"
+  gridTemplateColumns: `repeat(${BOARD_COLS}, calc(${CELL_MM} * var(--u)))`,
+  gridTemplateRows: `repeat(${BOARD_ROWS}, calc(${CELL_MM} * var(--u)))`,
+  border: "0.6mm solid #404040",
+  background: "#f8f8f7",
+  boxSizing: "border-box"
 })
 
 const forestCell = css({
   position: "relative",
   boxSizing: "border-box",
-  borderRight: "0.25mm solid #a3b18a",
-  borderBottom: "0.25mm solid #a3b18a",
-  display: "grid",
-  placeItems: "center"
+  borderRight: "0.32mm solid #c4c4c4",
+  borderBottom: "0.32mm solid #c4c4c4"
 })
 
-const cubeSlotPair = css({
-  display: "grid",
-  gridTemplateColumns: "calc(10.5 * var(--u)) calc(10.5 * var(--u))",
-  gap: "calc(2.5 * var(--u))",
-  alignItems: "center",
-  justifyItems: "center"
-})
-
-const cubeSlot = css({
-  width: "calc(10.5 * var(--u))",
-  height: "calc(10.5 * var(--u))",
-  borderRadius: "calc(1.4 * var(--u))",
-  border: "0.25mm dashed #84a98c",
-  background: "rgba(255,255,255,0.45)",
-  display: "grid",
-  placeItems: "center",
-  color: "#84a98c"
-})
-
-const lakeCard = css({
-  width: "calc(32 * var(--u))",
-  height: "calc(32 * var(--u))",
-  borderRadius: "calc(6 * var(--u))",
-  background: "#bae6fd",
-  border: "0.45mm solid #0284c7",
-  display: "grid",
-  gridTemplateRows: "auto auto",
-  placeItems: "center",
-  alignContent: "center",
-  gap: "calc(1.2 * var(--u))",
-  color: "#0369a1",
-  textAlign: "center"
-})
-
-const lakeNameText = css({
-  fontSize: "calc(2.6 * var(--u))",
-  fontWeight: 800,
-  lineHeight: 1.05
-})
-
-// Bus-style paired clearing sitting cleanly centered on each 8×5 interior intersection:
-// left circle = Cottage house (10mm), right circle = Price chip / Reinsurance shield (9mm),
-// tiny subtle ID pill below so it stays readable even when houses sit on top!
-const vertexPair = css({
+const houseSpotOverlay = css({
   position: "absolute",
   transform: "translate(-50%, -50%)",
-  display: "grid",
-  gridTemplateColumns: "calc(9.5 * var(--u)) calc(8.5 * var(--u))",
-  gridTemplateRows: "auto",
-  alignItems: "center",
-  gap: "calc(0.8 * var(--u))",
-  padding: "calc(1 * var(--u)) calc(1.4 * var(--u))",
-  borderRadius: "calc(6 * var(--u))",
-  background: "rgba(255, 253, 245, 0.94)",
-  border: "0.35mm solid #78716c",
-  boxShadow: "0 0 0 0.35mm rgba(247, 245, 238, 0.9)",
+  pointerEvents: "none",
   zIndex: 2
-})
-
-const houseSlot = css({
-  width: "calc(9.5 * var(--u))",
-  height: "calc(9.5 * var(--u))",
-  borderRadius: "999px",
-  border: "0.3mm solid #78716c",
-  background: "#ffffff",
-  display: "grid",
-  placeItems: "center",
-  fontSize: "calc(2.8 * var(--u))",
-  fontWeight: 900,
-  color: "#44403c",
-  fontVariantNumeric: "tabular-nums"
-})
-
-const chipSlot = css({
-  width: "calc(8.5 * var(--u))",
-  height: "calc(8.5 * var(--u))",
-  borderRadius: "999px",
-  border: "0.28mm dashed #a8a29e",
-  background: "#fafaf9",
-  display: "grid",
-  placeItems: "center",
-  fontSize: "calc(2.3 * var(--u))",
-  fontWeight: 700,
-  color: "#a8a29e"
 })
 
 const bottomTracksArea = css({
   gridArea: "bottom",
   display: "grid",
-  gridTemplateColumns: "1.18fr 1fr",
+  gridTemplateColumns: "calc(240 * var(--u)) 1fr",
   gridTemplateAreas: `"risk reinsure"`,
-  gap: "calc(6 * var(--u))",
+  gap: "calc(7 * var(--u))",
   alignItems: "stretch"
 })
 
 const trackCard = css({
   background: "#ffffff",
-  border: "0.35mm solid #78716c",
+  border: "0.42mm solid #737373",
   borderRadius: "calc(2.5 * var(--u))",
-  padding: "calc(2.5 * var(--u)) calc(3.5 * var(--u))",
+  padding: "calc(2.5 * var(--u)) calc(4 * var(--u))",
   display: "grid",
   gridTemplateRows: "auto 1fr auto",
   gap: "calc(1.5 * var(--u))"
@@ -222,39 +112,40 @@ const trackCard = css({
 
 const trackHeader = css({
   display: "grid",
-  gridTemplateColumns: "auto 1fr auto",
+  gridTemplateColumns: "1fr auto",
   alignItems: "center",
   gap: "calc(1.5 * var(--u))",
-  fontSize: "calc(3.1 * var(--u))",
+  fontSize: "calc(3.6 * var(--u))",
   fontWeight: 900,
   textTransform: "uppercase",
-  letterSpacing: "0.04em"
+  letterSpacing: "0.04em",
+  color: "#171717"
 })
 
 const trackNote = css({
-  fontSize: "calc(2.1 * var(--u))",
-  color: "#57534e",
+  fontSize: "calc(2.5 * var(--u))",
+  color: "#525252",
   fontWeight: 600
 })
 
 const riskSlotsRow = css({
   display: "grid",
   gridTemplateColumns: "repeat(7, 1fr)",
-  gap: "calc(2 * var(--u))",
+  gap: "calc(2.5 * var(--u))",
   alignItems: "center"
 })
 
 const reinsSlotsRow = css({
   display: "grid",
   gridTemplateColumns: "repeat(6, 1fr)",
-  gap: "calc(2 * var(--u))",
+  gap: "calc(2.5 * var(--u))",
   alignItems: "center"
 })
 
-const trackCircle = css({
-  height: "calc(19 * var(--u))",
+const trackBox = css({
+  height: "calc(21.5 * var(--u))",
   borderRadius: "calc(2 * var(--u))",
-  border: "0.35mm solid",
+  border: "0.4mm solid",
   display: "grid",
   gridTemplateRows: "1fr auto",
   placeItems: "center",
@@ -262,76 +153,79 @@ const trackCircle = css({
 })
 
 const trackBigVal = css({
-  fontSize: "calc(5.2 * var(--u))",
+  fontSize: "calc(5.9 * var(--u))",
   fontWeight: 900,
-  lineHeight: 1
+  lineHeight: 1,
+  color: "#171717"
 })
 
 const trackSmallTag = css({
-  fontSize: "calc(1.75 * var(--u))",
-  fontWeight: 700,
-  textTransform: "uppercase"
+  fontSize: "calc(2.05 * var(--u))",
+  fontWeight: 800,
+  textTransform: "uppercase",
+  color: "#404040"
+})
+
+const brandBox = css({
+  gridArea: "brand",
+  background: "#171717",
+  color: "#ffffff",
+  borderRadius: "calc(2.2 * var(--u))",
+  padding: "calc(2 * var(--u))",
+  display: "grid",
+  placeItems: "center",
+  alignContent: "center",
+  textAlign: "center",
+  gap: "calc(0.4 * var(--u))"
 })
 
 const rightRailArea = css({
   gridArea: "rail",
   display: "grid",
-  gridTemplateRows: "auto 1fr auto auto",
-  gridTemplateAreas: `"brand" "rounds" "damage" "mitigate"`,
-  gap: "calc(4 * var(--u))"
-})
-
-const brandBox = css({
-  gridArea: "brand",
-  background: "#1c1917",
-  color: "#fafaf9",
-  borderRadius: "calc(2.5 * var(--u))",
-  padding: "calc(3 * var(--u))",
-  display: "grid",
-  placeItems: "center",
-  textAlign: "center",
-  gap: "calc(0.6 * var(--u))"
+  gridTemplateRows: "auto auto 1fr",
+  gridTemplateAreas: `"rounds" "damage" "mitigate"`,
+  gap: "calc(5 * var(--u))"
 })
 
 const railPanel = css({
   background: "#ffffff",
-  border: "0.35mm solid #78716c",
+  border: "0.42mm solid #737373",
   borderRadius: "calc(2.2 * var(--u))",
-  padding: "calc(2.5 * var(--u))",
+  padding: "calc(3 * var(--u))",
   display: "grid",
   alignContent: "start",
-  gap: "calc(1.8 * var(--u))"
+  gap: "calc(2 * var(--u))"
 })
 
 const railTitle = css({
-  fontSize: "calc(2.8 * var(--u))",
+  fontSize: "calc(3.2 * var(--u))",
   fontWeight: 900,
   textTransform: "uppercase",
   letterSpacing: "0.05em",
-  color: "#1c1917",
-  borderBottom: "0.25mm solid #e7e5e4",
-  paddingBottom: "calc(1 * var(--u))"
+  color: "#171717",
+  borderBottom: "0.32mm solid #d4d4d4",
+  paddingBottom: "calc(1.2 * var(--u))"
 })
 
 const roundGrid = css({
   display: "grid",
   gridTemplateColumns: "1fr",
-  gridTemplateRows: "repeat(6, calc(11.4 * var(--u)))",
-  gap: "calc(1.3 * var(--u))"
+  gridTemplateRows: "repeat(6, calc(14.2 * var(--u)))",
+  gap: "calc(2.2 * var(--u))"
 })
 
 const roundBox = css({
-  borderRadius: "calc(1.4 * var(--u))",
-  border: "0.3mm solid #a8a29e",
-  background: "#fafaf9",
+  borderRadius: "calc(1.6 * var(--u))",
+  border: "0.36mm solid #a3a3a3",
+  background: "#fafafa",
   display: "grid",
-  gridTemplateColumns: "calc(7 * var(--u)) 1fr auto",
+  gridTemplateColumns: "calc(8.5 * var(--u)) 1fr auto",
   alignItems: "center",
   gap: "calc(1.2 * var(--u))",
-  padding: "0 calc(1.8 * var(--u))",
-  fontSize: "calc(2.3 * var(--u))",
+  padding: "0 calc(2.2 * var(--u))",
+  fontSize: "calc(2.8 * var(--u))",
   fontWeight: 700,
-  color: "#44403c"
+  color: "#262626"
 })
 
 const damageRow = css({
@@ -339,11 +233,15 @@ const damageRow = css({
   gridTemplateColumns: "auto 1fr auto",
   alignItems: "center",
   gap: "calc(1.5 * var(--u))",
-  fontSize: "calc(2.5 * var(--u))",
+  fontSize: "calc(2.85 * var(--u))",
   fontWeight: 700
 })
 
+const RISK_FILLS = ["#fafafa", "#fafafa", "#f5f5f5", "#e5e5e5", "#ededed", "#dedede", "#cfcfcf"] as const
+
 export function BoardView() {
+  const trackMidY = BOARD_WEATHER_H_MM / 2
+
   return (
     <div
       className={boardRoot}
@@ -352,122 +250,152 @@ export function BoardView() {
         height: `calc(${BOARD_H_MM} * var(--u))`
       }}
     >
-      {/* Top-left wind compass icon */}
-      <div className={cornerArea}>
-        <Wind style={{ width: "calc(7 * var(--u))", height: "calc(7 * var(--u))" }} />
-      </div>
-
-      {/* Top Weather Track (Columns 1..9 West -> East) */}
+      {/* Top Wind Track (no Col labels; wind icon in Box 1; eastward arrows straddling column dividers) */}
       <div className={weatherTrackArea}>
-        {Array.from({ length: BOARD_COLS }, (_, c) => (
-          <div
-            key={c}
-            className={weatherColCell}
-            style={{ borderRightWidth: c === BOARD_COLS - 1 ? 0 : undefined }}
-          >
-            <span>Col {c + 1}</span>
-            <ArrowRight
-              style={{
-                width: "calc(4 * var(--u))",
-                height: "calc(4 * var(--u))",
-                color: c === BOARD_COLS - 1 ? "#b45309" : "#64748b"
-              }}
+        <svg
+          viewBox={`0 0 ${BOARD_FOREST_W_MM} ${BOARD_WEATHER_H_MM}`}
+          style={{ width: "100%", height: "100%", display: "block" }}
+        >
+          {/* Wind icon centered inside Box 1 (marks Wind Track & Col 1 start) */}
+          <g transform={`translate(${CELL_MM / 2}, ${trackMidY})`}>
+            <path
+              d="M -6.2 -3.0 L 2.8 -3.0 C 4.5 -3.0, 4.5 -5.2, 2.8 -5.2 C 1.8 -5.2, 1.3 -4.5, 1.3 -3.9 M -6.2 0 L 5.2 0 C 6.9 0, 6.9 2.3, 5.2 2.3 C 4.2 2.3, 3.7 1.6, 3.7 1.0 M -6.2 3.0 L 1.0 3.0 C 2.4 3.0, 2.4 4.9, 1.0 4.9"
+              fill="none"
+              stroke="#737373"
+              strokeWidth={1.0}
+              strokeLinecap="round"
             />
-          </div>
-        ))}
+          </g>
+
+          {/* Dashed column dividers + straddling eastward arrows */}
+          {Array.from({ length: BOARD_COLS - 1 }, (_, i) => {
+            const divX = (i + 1) * CELL_MM
+            return (
+              <g key={i}>
+                <line
+                  x1={divX}
+                  y1={0.5}
+                  x2={divX}
+                  y2={trackMidY - 4.4}
+                  stroke="#b5b5b5"
+                  strokeWidth={0.4}
+                  strokeDasharray="1.6 1.2"
+                />
+                <line
+                  x1={divX}
+                  y1={trackMidY + 4.4}
+                  x2={divX}
+                  y2={BOARD_WEATHER_H_MM - 0.5}
+                  stroke="#b5b5b5"
+                  strokeWidth={0.4}
+                  strokeDasharray="1.6 1.2"
+                />
+                <path
+                  d={`M ${divX - 4.2} ${trackMidY} L ${divX + 3.2} ${trackMidY} M ${divX + 0.4} ${trackMidY - 2.6} L ${
+                    divX + 3.4
+                  } ${trackMidY} L ${divX + 0.4} ${trackMidY + 2.6}`}
+                  fill="none"
+                  stroke="#737373"
+                  strokeWidth={0.75}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </g>
+            )
+          })}
+        </svg>
       </div>
 
-      {/* Left Row Labels (1..6 Southward depth) */}
-      <div className={rowGuideArea}>
-        {Array.from({ length: BOARD_ROWS }, (_, r) => (
-          <div key={r} className={rowLabelBadge}>
-            {r + 1}
-          </div>
-        ))}
+      {/* Brand Box aligned with Top Wind Track */}
+      <div className={brandBox}>
+        <span style={{ fontSize: "calc(6.4 * var(--u))", fontWeight: 900, letterSpacing: "0.1em", lineHeight: 1 }}>
+          SURETY
+        </span>
+        <span style={{ fontSize: "calc(2.35 * var(--u))", color: "#d4d4d4", fontWeight: 600 }}>
+          Woodland Fire Insurance
+        </span>
       </div>
 
-      {/* Main 9×6 Forest Grid (exact 40mm × 40mm cells!) + 40 Interior Cottage Intersections */}
+      {/* Main 9×6 Forest Grid (clean open 50×50mm squares; subtle thicker Row 3|4 light-gray midline) */}
       <div className={forestArea}>
         {Array.from({ length: BOARD_ROWS * BOARD_COLS }, (_, idx) => {
           const r = Math.floor(idx / BOARD_COLS)
           const c = idx % BOARD_COLS
-          const lake = isLake(r, c)
           return (
             <div
               key={idx}
               className={forestCell}
               style={{
                 borderRightWidth: c === BOARD_COLS - 1 ? 0 : undefined,
-                borderBottomWidth: r === BOARD_ROWS - 1 ? 0 : undefined,
-                background: lake ? "#e0f2fe" : undefined
+                borderBottomWidth: r === BOARD_ROWS - 1 ? 0 : r === 2 ? "0.95mm" : undefined
               }}
-            >
-              {lake ?
-                (
-                  <div className={lakeCard}>
-                    <Droplets style={{ width: "calc(8 * var(--u))", height: "calc(8 * var(--u))" }} />
-                    <span className={lakeNameText}>{lake.name}</span>
-                  </div>
-                ) :
-                (
-                  <div className={cubeSlotPair}>
-                    <div className={cubeSlot}>
-                      <Trees style={{ width: "calc(4.5 * var(--u))", height: "calc(4.5 * var(--u))", opacity: 0.45 }} />
-                    </div>
-                    <div className={cubeSlot}>
-                      <Flame style={{ width: "calc(4.2 * var(--u))", height: "calc(4.2 * var(--u))", opacity: 0.4 }} />
-                    </div>
-                  </div>
-                )}
-            </div>
+            />
           )
         })}
 
-        {/* 40 Bus-style Interior Intersections (8×5) */}
-        {COTTAGE_SPOTS.map((spot) => (
-          <div
-            key={spot.id}
-            className={vertexPair}
-            style={{
-              left: `calc(${(spot.vCol + 1) * CELL_MM} * var(--u))`,
-              top: `calc(${(spot.vRow + 1) * CELL_MM} * var(--u))`,
-              borderColor: spot.lakeside ? "#0284c7" : "#78716c"
-            }}
-          >
-            <div
-              className={houseSlot}
+        {/* 40 Vertically-Numbered Centered House Outlines (#1–#40) */}
+        {COTTAGE_SPOTS.map((spot) => {
+          const isTwoDigit = spot.id >= 10
+          return (
+            <svg
+              key={spot.id}
+              viewBox="-7.5 -8.5 15 17"
+              className={houseSpotOverlay}
               style={{
-                borderColor: spot.lakeside ? "#0284c7" : "#78716c",
-                color: spot.lakeside ? "#0369a1" : "#44403c"
+                left: `calc(${(spot.vCol + 1) * CELL_MM} * var(--u))`,
+                top: `calc(${(spot.vRow + 1) * CELL_MM} * var(--u))`,
+                width: "calc(15 * var(--u))",
+                height: "calc(17 * var(--u))"
               }}
             >
-              {spot.id}
-            </div>
-            <div className={chipSlot}>$</div>
-          </div>
-        ))}
+              {/* 11×13mm house path (5.2mm roof + 7.8mm base), 1.5mm light-gray outline, white center */}
+              <polygon
+                points="0,-6.5 5.5,-1.3 5.5,6.5 -5.5,6.5 -5.5,-1.3"
+                fill="#ffffff"
+                stroke="#d6d6d6"
+                strokeWidth={1.5}
+                strokeLinejoin="round"
+              />
+              <text
+                x={0}
+                y={isTwoDigit ? 3.55 : 3.7}
+                textAnchor="middle"
+                fontFamily="system-ui, -apple-system, sans-serif"
+                fontSize={isTwoDigit ? 6.1 : 6.9}
+                fontWeight={900}
+                letterSpacing={isTwoDigit ? -0.35 : 0}
+                fill="#171717"
+              >
+                {spot.id}
+              </text>
+            </svg>
+          )
+        })}
       </div>
 
-      {/* Bottom Tracks: Perceived Fire Risk + Reinsurance */}
+      {/* Bottom Tracks: Perceived Fire Risk + Reinsurance (Pure Grayscale Value Scale) */}
       <div className={bottomTracksArea}>
         <div className={trackCard} style={{ gridArea: "risk" }}>
-          <div className={trackHeader} style={{ color: "#b91c1c" }}>
-            <Flame style={{ width: "calc(4.5 * var(--u))", height: "calc(4.5 * var(--u))" }} />
+          <div className={trackHeader}>
             <span>Perceived Fire Risk</span>
-            <span style={{ fontSize: "calc(2 * var(--u))", color: "#57534e" }}>← Calm · +1/hit house →</span>
+            <span
+              style={{ fontSize: "calc(2.55 * var(--u))", color: "#525252", textTransform: "none", fontWeight: 600 }}
+            >
+              ← Calm · +1/hit house →
+            </span>
           </div>
           <div className={riskSlotsRow}>
             {FIRE_RISK_TRACK.map((val, idx) => {
               const isStart = idx === FIRE_RISK_START_INDEX
-              const isPanic = val >= 4
+              const isPanic = idx >= 4
               return (
                 <div
                   key={idx}
-                  className={trackCircle}
+                  className={trackBox}
                   style={{
-                    background: isStart ? "#fef3c7" : isPanic ? "#fef2f2" : "#fafaf9",
-                    borderColor: isStart ? "#d97706" : isPanic ? "#dc2626" : "#a8a29e",
-                    color: isPanic ? "#b91c1c" : "#1c1917"
+                    background: RISK_FILLS[idx] ?? "#fafafa",
+                    borderColor: isStart || isPanic ? "#262626" : "#a3a3a3",
+                    borderWidth: isStart ? "0.8mm" : "0.4mm"
                   }}
                 >
                   <span className={trackBigVal}>${val}</span>
@@ -478,24 +406,26 @@ export function BoardView() {
               )
             })}
           </div>
-          <span className={trackNote}>Chip = Track + Coins (max $7; &gt;$7 priced out). Floor: $2.</span>
+          <span className={trackNote}>Rate = Track + Coins (max $7; &gt;$7 priced out). Floor: $2.</span>
         </div>
 
         <div className={trackCard} style={{ gridArea: "reinsure" }}>
-          <div className={trackHeader} style={{ color: "#6d28d9" }}>
-            <Shield style={{ width: "calc(4.5 * var(--u))", height: "calc(4.5 * var(--u))" }} />
+          <div className={trackHeader}>
             <span>Reinsurance Track</span>
-            <span style={{ fontSize: "calc(2 * var(--u))", color: "#57534e" }}>Returns on fire</span>
+            <span
+              style={{ fontSize: "calc(2.55 * var(--u))", color: "#525252", textTransform: "none", fontWeight: 600 }}
+            >
+              Returns on fire
+            </span>
           </div>
           <div className={reinsSlotsRow}>
             {REINSURANCE_TRACK.map((cost) => (
               <div
                 key={cost}
-                className={trackCircle}
+                className={trackBox}
                 style={{
-                  background: "#f5f3ff",
-                  borderColor: "#7c3aed",
-                  color: "#5b21b6"
+                  background: "#f2f2f2",
+                  borderColor: "#737373"
                 }}
               >
                 <span className={trackBigVal}>${cost}</span>
@@ -503,17 +433,12 @@ export function BoardView() {
               </div>
             ))}
           </div>
-          <span className={trackNote}>Covers chip → $1/rd &amp; $1 Book · $0 claim · No undercuts.</span>
+          <span className={trackNote}>Covers rate → $1/rd &amp; $1 Book · $0 claim · No undercuts.</span>
         </div>
       </div>
 
-      {/* Right Rail: Title + 6-Round Track + Damage Curve + Mitigate Costs */}
+      {/* Right Rail: 6-Round Track + Fire Claims + Forest Costs */}
       <div className={rightRailArea}>
-        <div className={brandBox}>
-          <span style={{ fontSize: "calc(5.6 * var(--u))", fontWeight: 900, letterSpacing: "0.08em" }}>MUTUAL</span>
-          <span style={{ fontSize: "calc(2.1 * var(--u))", opacity: 0.8 }}>Woodland Fire Insurance</span>
-        </div>
-
         <div className={railPanel} style={{ gridArea: "rounds" }}>
           <span className={railTitle}>6-Round Track</span>
           <div className={roundGrid}>
@@ -524,20 +449,22 @@ export function BoardView() {
                   key={r.round}
                   className={roundBox}
                   style={{
-                    background: isFinal ? "#fef2f2" : r.round >= 4 ? "#fffbeb" : "#fafaf9",
-                    borderColor: isFinal ? "#dc2626" : r.round >= 4 ? "#d97706" : "#a8a29e",
-                    color: isFinal ? "#b91c1c" : "#292524"
+                    background: isFinal ? "#dedede" : r.round >= 4 ? "#efefef" : "#fafafa",
+                    borderColor: isFinal ? "#262626" : "#a3a3a3",
+                    borderWidth: isFinal ? "0.65mm" : "0.36mm"
                   }}
                 >
-                  <span style={{ fontWeight: 900, fontSize: "calc(2.8 * var(--u))" }}>R{r.round}</span>
-                  <span style={{ fontSize: "calc(2.2 * var(--u))" }}>{r.actions} Act</span>
-                  <span style={{ fontSize: "calc(2.1 * var(--u))", color: "#57534e" }}>+{r.natureCards} Deck</span>
+                  <span style={{ fontWeight: 900, fontSize: "calc(3.5 * var(--u))", color: "#171717" }}>
+                    R{r.round}
+                  </span>
+                  <span>{r.actions} Act</span>
+                  <span style={{ fontSize: "calc(2.55 * var(--u))", color: "#525252" }}>+{r.natureCards} Deck</span>
                 </div>
               )
             })}
           </div>
-          <span style={{ fontSize: "calc(1.8 * var(--u))", color: "#57534e", lineHeight: 1.25 }}>
-            Draw R+1 · Wx = Tossed + Wilds + Deck − 1 unseen.
+          <span style={{ fontSize: "calc(2.25 * var(--u))", color: "#525252", lineHeight: 1.28 }}>
+            Draw R+1 · Wx = Leftover + Wilds + Deck − 1 unseen.
           </span>
         </div>
 
@@ -545,25 +472,27 @@ export function BoardView() {
           <span className={railTitle}>Fire Claims</span>
           {DAMAGE_CURVE.map((d) => (
             <div key={d.sides} className={damageRow}>
-              <span style={{ color: "#b91c1c" }}>{d.sides} side{d.sides > 1 ? "s" : ""}</span>
-              <span style={{ fontSize: "calc(2 * var(--u))", color: "#78716c" }}>{d.label}</span>
-              <span style={{ fontWeight: 900 }}>${d.cost}</span>
+              <span style={{ color: "#171717" }}>
+                {d.sides} side{d.sides > 1 ? "s" : ""}
+              </span>
+              <span style={{ fontSize: "calc(2.4 * var(--u))", color: "#737373" }}>{d.label}</span>
+              <span style={{ fontWeight: 900, color: "#171717" }}>${d.cost}</span>
             </div>
           ))}
-          <span style={{ fontSize: "calc(1.85 * var(--u))", color: "#b91c1c", fontWeight: 700 }}>
+          <span style={{ fontSize: "calc(2.45 * var(--u))", color: "#171717", fontWeight: 800 }}>
             4 sides = Remove house!
           </span>
         </div>
 
         <div className={railPanel} style={{ gridArea: "mitigate" }}>
           <span className={railTitle}>Forest Costs</span>
-          <span style={{ fontSize: "calc(2.2 * var(--u))", lineHeight: 1.3 }}>
+          <span style={{ fontSize: "calc(2.7 * var(--u))", lineHeight: 1.3 }}>
             <strong>Thin 1 tree:</strong> $1 (1/action)
           </span>
-          <span style={{ fontSize: "calc(2.2 * var(--u))", lineHeight: 1.3 }}>
+          <span style={{ fontSize: "calc(2.7 * var(--u))", lineHeight: 1.3 }}>
             <strong>Firefighter:</strong> $3 + $2/on map
           </span>
-          <span style={{ fontSize: "calc(2.0 * var(--u))", color: "#57534e", lineHeight: 1.25 }}>
+          <span style={{ fontSize: "calc(2.35 * var(--u))", color: "#525252", lineHeight: 1.3 }}>
             2 trees spark · spreads to all 1+ trees. Sun on 2 → slide East.
           </span>
         </div>

@@ -1,84 +1,80 @@
-import { Droplets, Home } from "lucide-react"
-import { BOARD_COLS, BOARD_ROWS, type CottageSpot, isLake, VERTEX_COLS, VERTEX_ROWS } from "~/games/mutual/domain/board"
+import { BOARD_COLS, BOARD_ROWS, type CottageSpot, VERTEX_COLS, VERTEX_ROWS } from "~/games/mutual/domain/board"
 import { css } from "~/generated/styled-system/css"
 
 /**
  * Cottage Location poker card (63×88mm trim, scaled via `--u`).
- * Matches one of the 40 numbered interior intersections (#1–#40) on the 9×6 board.
+ * Matches one of the 40 vertically-numbered interior intersections (#1–#40) on the 9×6 board.
  *
- * Uses CSS Grid (`grid-template-areas`) for the card layout AND a nested CSS Grid
- * for the exact 9×6 board mini-map so players locate the neutral house in <1 second
- * even when numbers on the board are covered.
+ * Pure print-friendly grayscale using CSS Grid (`grid-template-areas`):
+ *   - `top`:     Upright spot number on top-left + cottage name on top-right (visible when tucked up)
+ *   - `minimap`: Clean lakeless 9×6 board mini-map with subtle Row 3|4 midline & 4 highlighted squares
+ *   - `note`:    Concise setup / Cottage Row reminder
+ *   - `bottom`:  Cottage name on bottom-left + upright spot number on bottom-right (visible when tucked down)
  */
 
 const cardRoot = css({
   width: "trimW",
   height: "trimH",
   boxSizing: "border-box",
-  background: "#fffdf8",
-  border: "0.25mm solid #a8a29e",
+  background: "#ffffff",
+  border: "0.3mm solid #737373",
   display: "grid",
-  gridTemplateRows: "calc(12 * var(--u)) calc(14 * var(--u)) 1fr calc(12 * var(--u))",
-  gridTemplateAreas: `"top" "name" "minimap" "footer"`,
-  padding: "calc(3 * var(--u))",
+  gridTemplateRows: "calc(12 * var(--u)) 1fr auto calc(12 * var(--u))",
+  gridTemplateAreas: `"top" "minimap" "note" "bottom"`,
+  padding: "calc(2.5 * var(--u)) calc(3.2 * var(--u))",
   gap: "calc(2 * var(--u))",
   fontFamily: "system-ui, -apple-system, sans-serif",
-  color: "#1c1917"
+  color: "#171717"
 })
 
-const topArea = css({
+const topBar = css({
   gridArea: "top",
   display: "grid",
-  gridTemplateColumns: "auto 1fr auto",
-  gridTemplateAreas: `"id badge icon"`,
+  gridTemplateColumns: "auto 1fr",
+  gridTemplateAreas: `"num name"`,
   alignItems: "center",
   gap: "calc(2 * var(--u))",
-  borderBottom: "0.35mm solid #d6d3d1",
-  paddingBottom: "calc(1.5 * var(--u))"
+  borderBottom: "0.3mm solid #d4d4d4",
+  paddingBottom: "calc(1.2 * var(--u))"
 })
 
-const spotBadge = css({
-  gridArea: "id",
-  fontSize: "calc(6.2 * var(--u))",
+const bottomBar = css({
+  gridArea: "bottom",
+  display: "grid",
+  gridTemplateColumns: "1fr auto",
+  gridTemplateAreas: `"name num"`,
+  alignItems: "center",
+  gap: "calc(2 * var(--u))",
+  borderTop: "0.3mm solid #d4d4d4",
+  paddingTop: "calc(1.2 * var(--u))"
+})
+
+const spotNumText = css({
+  gridArea: "num",
+  fontSize: "calc(7.2 * var(--u))",
   fontWeight: 900,
   lineHeight: 1,
   fontVariantNumeric: "tabular-nums",
-  color: "#1c1917"
+  color: "#171717"
 })
 
-const terrainPill = css({
-  gridArea: "badge",
-  justifySelf: "start",
-  display: "grid",
-  gridAutoFlow: "column",
-  alignItems: "center",
-  gap: "calc(0.8 * var(--u))",
-  padding: "calc(0.8 * var(--u)) calc(1.8 * var(--u))",
-  borderRadius: "calc(3 * var(--u))",
-  fontSize: "calc(2.0 * var(--u))",
-  fontWeight: 700
-})
-
-const nameArea = css({
+const cornerNameStack = css({
   gridArea: "name",
   display: "grid",
-  gridTemplateRows: "auto auto",
-  alignContent: "center",
-  textAlign: "center",
-  gap: "calc(0.6 * var(--u))"
+  gap: "calc(0.3 * var(--u))",
+  lineHeight: 1.1
 })
 
 const cottageTitle = css({
-  fontSize: "calc(4.0 * var(--u))",
+  fontSize: "calc(3.1 * var(--u))",
   fontWeight: 800,
-  lineHeight: 1.1,
-  color: "#292524"
+  color: "#262626"
 })
 
 const critterSub = css({
-  fontSize: "calc(2.4 * var(--u))",
+  fontSize: "calc(2.1 * var(--u))",
   fontWeight: 600,
-  color: "#78716c"
+  color: "#737373"
 })
 
 const miniMapArea = css({
@@ -87,37 +83,34 @@ const miniMapArea = css({
   placeItems: "center"
 })
 
-// 9×6 mini-map at 5.2mm/cell = 46.8 × 31.2mm (fits comfortably inside 57mm safe width!)
+// 9×6 mini-map at 5.2mm/cell = 46.8 × 31.2mm
 const miniMapFrame = css({
   position: "relative",
   width: "calc(46.8 * var(--u))",
   height: "calc(31.2 * var(--u))",
   display: "grid",
-  gridTemplateColumns: "repeat(9, 1fr)",
-  gridTemplateRows: "repeat(6, 1fr)",
-  border: "0.45mm solid #44403c",
+  gridTemplateColumns: `repeat(${BOARD_COLS}, 1fr)`,
+  gridTemplateRows: `repeat(${BOARD_ROWS}, 1fr)`,
+  border: "0.45mm solid #404040",
   borderRadius: "calc(1 * var(--u))",
   overflow: "visible",
-  background: "#f5f5f4"
+  background: "#f8f8f7"
 })
 
 const miniCell = css({
-  borderRight: "0.2mm solid #d6d3d1",
-  borderBottom: "0.2mm solid #d6d3d1",
+  borderRight: "0.2mm solid #c4c4c4",
+  borderBottom: "0.2mm solid #c4c4c4",
   boxSizing: "border-box"
 })
 
-const footerArea = css({
-  gridArea: "footer",
+const noteArea = css({
+  gridArea: "note",
   display: "grid",
-  gridTemplateRows: "auto auto",
   placeItems: "center",
   textAlign: "center",
-  borderTop: "0.25mm dashed #d6d3d1",
-  paddingTop: "calc(1.2 * var(--u))",
-  fontSize: "calc(1.95 * var(--u))",
-  lineHeight: 1.25,
-  color: "#57534e"
+  fontSize: "calc(2.05 * var(--u))",
+  lineHeight: 1.3,
+  color: "#525252"
 })
 
 export function LocationCard({ spot }: { spot: CottageSpot }) {
@@ -126,70 +119,40 @@ export function LocationCard({ spot }: { spot: CottageSpot }) {
 
   return (
     <div className={cardRoot}>
-      <div className={topArea}>
-        <span className={spotBadge}>#{spot.id}</span>
-        {spot.lakeside ?
-          (
-            <span
-              className={terrainPill}
-              style={{ background: "#e0f2fe", color: "#0369a1", border: "0.25mm solid #7dd3fc" }}
-            >
-              <Droplets style={{ width: "calc(2.5 * var(--u))", height: "calc(2.5 * var(--u))" }} />
-              Lakeside · Max 3
-            </span>
-          ) :
-          (
-            <span
-              className={terrainPill}
-              style={{ background: "#f0fdf4", color: "#15803d", border: "0.25mm solid #86efac" }}
-            >
-              Woodland · 4 Sides
-            </span>
-          )}
-        <Home
-          style={{
-            gridArea: "icon",
-            width: "calc(5 * var(--u))",
-            height: "calc(5 * var(--u))",
-            color: "#78716c"
-          }}
-        />
+      {/* Top strip: upright number top-left + cottage name top-right */}
+      <div className={topBar}>
+        <span className={spotNumText}>{spot.id}</span>
+        <div className={cornerNameStack} style={{ textAlign: "right" }}>
+          <span className={cottageTitle}>{spot.cottageName}</span>
+          <span className={critterSub}>{spot.critter}</span>
+        </div>
       </div>
 
-      <div className={nameArea}>
-        <span className={cottageTitle}>{spot.cottageName}</span>
-        <span className={critterSub}>
-          {spot.critter}
-          {spot.lakeName ? ` · ${spot.lakeName}` : ""}
-        </span>
-      </div>
-
+      {/* Lakeless 9×6 grayscale mini-map */}
       <div className={miniMapArea}>
         <div className={miniMapFrame}>
           {Array.from({ length: BOARD_ROWS * BOARD_COLS }, (_, idx) => {
             const r = Math.floor(idx / BOARD_COLS)
             const c = idx % BOARD_COLS
-            const lake = isLake(r, c)
             const adjacentToSpot = (r === spot.vRow || r === spot.vRow + 1) && (c === spot.vCol || c === spot.vCol + 1)
             return (
               <div
                 key={idx}
                 className={miniCell}
                 style={{
-                  background: lake ? "#7dd3fc" : adjacentToSpot ? "#fef3c7" : "#fafaf9",
+                  background: adjacentToSpot ? "#dedede" : "#f8f8f7",
                   borderRightWidth: c === BOARD_COLS - 1 ? 0 : undefined,
-                  borderBottomWidth: r === BOARD_ROWS - 1 ? 0 : undefined
+                  borderBottomWidth: r === BOARD_ROWS - 1 ? 0 : r === 2 ? "0.55mm" : undefined
                 }}
               />
             )
           })}
 
-          {/* Subtle dots for all 40 interior intersections */}
+          {/* Subtle dots for all other interior intersections */}
           {Array.from({ length: VERTEX_ROWS * VERTEX_COLS }, (_, vi) => {
-            const vr = Math.floor(vi / VERTEX_COLS)
-            const vc = vi % VERTEX_COLS
-            const isTarget = vr === spot.vRow && vc === spot.vCol
-            if (isTarget) return null
+            const vc = Math.floor(vi / VERTEX_ROWS)
+            const vr = vi % VERTEX_ROWS
+            if (vr === spot.vRow && vc === spot.vCol) return null
             return (
               <div
                 key={`v-${vi}`}
@@ -200,7 +163,7 @@ export function LocationCard({ spot }: { spot: CottageSpot }) {
                   width: "calc(1.1 * var(--u))",
                   height: "calc(1.1 * var(--u))",
                   borderRadius: "999px",
-                  background: "#a8a29e",
+                  background: "#b5b5b5",
                   transform: "translate(-50%, -50%)",
                   pointerEvents: "none"
                 }}
@@ -208,20 +171,20 @@ export function LocationCard({ spot }: { spot: CottageSpot }) {
             )
           })}
 
-          {/* Bold target marker */}
+          {/* High-contrast monochrome target marker */}
           <div
             style={{
               position: "absolute",
               left: `${leftPct}%`,
               top: `${topPct}%`,
-              width: "calc(5.2 * var(--u))",
-              height: "calc(5.2 * var(--u))",
+              width: "calc(5.6 * var(--u))",
+              height: "calc(5.6 * var(--u))",
               borderRadius: "999px",
-              background: "#dc2626",
+              background: "#171717",
               border: "0.45mm solid #ffffff",
-              boxShadow: "0 0 0 0.35mm #dc2626",
+              boxShadow: "0 0 0 0.35mm #171717",
               color: "#ffffff",
-              fontSize: "calc(2.1 * var(--u))",
+              fontSize: "calc(2.3 * var(--u))",
               fontWeight: 900,
               display: "grid",
               placeItems: "center",
@@ -234,13 +197,19 @@ export function LocationCard({ spot }: { spot: CottageSpot }) {
         </div>
       </div>
 
-      <div className={footerArea}>
+      <div className={noteArea}>
         <span>
-          <strong>Setup:</strong> +1 tree on all 4 yellow squares
+          <strong>Setup:</strong> +1 tree in each shaded square
         </span>
-        <span>
-          <strong>Row:</strong> Place neutral house · +$1 coin if skipped
-        </span>
+      </div>
+
+      {/* Bottom strip: cottage name bottom-left + upright number bottom-right (same orientation!) */}
+      <div className={bottomBar}>
+        <div className={cornerNameStack} style={{ textAlign: "left" }}>
+          <span className={cottageTitle}>{spot.cottageName}</span>
+          <span className={critterSub}>{spot.critter}</span>
+        </div>
+        <span className={spotNumText}>{spot.id}</span>
       </div>
     </div>
   )
