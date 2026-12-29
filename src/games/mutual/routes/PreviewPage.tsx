@@ -3,7 +3,14 @@ import { ActionCard } from "~/games/mutual/components/ActionCard"
 import { BoardView } from "~/games/mutual/components/BoardView"
 import { LocationCard } from "~/games/mutual/components/LocationCard"
 import { MAT_H_MM, MAT_W_MM, PlayerMat } from "~/games/mutual/components/PlayerMat"
-import { BOARD_H_MM, BOARD_W_MM, CELL_MM, COTTAGE_SPOTS } from "~/games/mutual/domain/board"
+import {
+  BOARD_H_MM,
+  BOARD_W_MM,
+  CELL_MM,
+  COTTAGE_SPOTS,
+  MAP_ONLY_H_MM,
+  MAP_ONLY_W_MM
+} from "~/games/mutual/domain/board"
 import { ACTION_DECK, COMPANIES } from "~/games/mutual/domain/decks"
 import { css } from "~/generated/styled-system/css"
 import { ZoomControl } from "~/shared/components/ZoomControl"
@@ -106,6 +113,7 @@ const SAMPLE_LOCATIONS = [
 
 export function PreviewPage() {
   const [zoom, setZoom] = useState(0.9)
+  const [mapOnly, setMapOnly] = useState(true)
   const [cardZoom, setCardZoom] = useState(1.5)
   const [showGuides, setShowGuides] = useState(false)
 
@@ -138,10 +146,16 @@ export function PreviewPage() {
       </div>
 
       <div className={linkGrid}>
-        <a className={printLinkCard} href="/mutual/print/board">
-          <strong>Print Main Board (6 sheets) →</strong>
+        <a className={printLinkCard} href="/mutual/print/board?mode=map">
+          <strong>Print Map + Wind Board (4 sheets) →</strong>
           <span style={{ fontSize: "12px", color: "#a3a3a3" }}>
-            US Letter Landscape · 3×2 tiled · exact {CELL_MM}×{CELL_MM}mm squares (zero intersections split!)
+            US Letter Landscape · 2×2 tiled ({MAP_ONLY_W_MM}×{MAP_ONLY_H_MM}mm) · exact {CELL_MM}×{CELL_MM}mm squares
+          </span>
+        </a>
+        <a className={printLinkCard} href="/mutual/print/board?mode=full">
+          <strong>Print Full Board w/ Tracks (6 sheets) →</strong>
+          <span style={{ fontSize: "12px", color: "#a3a3a3" }}>
+            US Letter Landscape · 3×2 tiled ({BOARD_W_MM}×{BOARD_H_MM}mm) · includes bottom tracks &amp; right rail
           </span>
         </a>
         <a className={printLinkCard} href="/mutual/print/action-cards">
@@ -167,8 +181,24 @@ export function PreviewPage() {
       <section className={sectionWrap}>
         <div style={{ display: "grid", gridAutoFlow: "column", gap: "16px", alignItems: "center" }}>
           <span className={sectionHeading}>
-            Full Assembled Board ({BOARD_W_MM} × {BOARD_H_MM}mm · {CELL_MM}×{CELL_MM}mm Squares)
+            {mapOnly ?
+              `Map + Wind Board (${MAP_ONLY_W_MM} × ${MAP_ONLY_H_MM}mm · 4 sheets)` :
+              `Full Assembled Board (${BOARD_W_MM} × ${BOARD_H_MM}mm · 6 sheets)`}
           </span>
+          <label
+            style={{
+              fontSize: "12px",
+              color: "#d4d4d4",
+              display: "grid",
+              gridAutoFlow: "column",
+              gap: "6px",
+              alignItems: "center",
+              cursor: "pointer"
+            }}
+          >
+            <input type="checkbox" checked={mapOnly} onChange={(e) => setMapOnly(e.target.checked)} />
+            Map + Wind only
+          </label>
           <label
             style={{
               fontSize: "12px",
@@ -192,7 +222,7 @@ export function PreviewPage() {
           </label>
         </div>
         <div className={boardStage} style={{ ["--u" as string]: `${zoom * 0.65}mm` }}>
-          <BoardView />
+          <BoardView mapOnly={mapOnly} />
         </div>
       </section>
 

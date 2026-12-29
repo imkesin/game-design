@@ -40,6 +40,16 @@ export const BOARD_H_MM = BOARD_PAD_Y_MM +
   BOARD_BOTTOM_H_MM +
   BOARD_PAD_Y_MM // 395mm
 
+// Compact Map + Wind Track only footprint (tiles cleanly onto 2×2 = 4 US Letter Landscape sheets!):
+//   Width:  6mm pad + 450mm forest + 6mm pad = 462mm
+//   Height: 7mm pad + 22mm wind track + 5mm gap + 300mm forest + 7mm pad = 341mm
+export const MAP_ONLY_W_MM = BOARD_PAD_X_MM + BOARD_FOREST_W_MM + BOARD_PAD_X_MM // 462mm
+export const MAP_ONLY_H_MM = BOARD_PAD_Y_MM +
+  BOARD_WEATHER_H_MM +
+  BOARD_WEATHER_GAP_MM +
+  BOARD_FOREST_H_MM +
+  BOARD_PAD_Y_MM // 341mm
+
 export interface CottageSpot {
   id: number // 1..40 (column-major vertical order: 1–5 down Col 1|2, 6–10 down Col 2|3, ..., 36–40)
   vRow: number // 0..4
