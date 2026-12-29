@@ -43,10 +43,13 @@ const boardRoot = css({
 const weatherTrackArea = css({
   gridArea: "weather",
   position: "relative",
-  border: "0.45mm solid #737373",
+  width: "calc(450 * var(--u))",
+  height: "calc(22 * var(--u))",
+  outline: "0.45mm solid #737373",
   borderRadius: "calc(2.2 * var(--u))",
   background: "#f2f2f2",
-  overflow: "hidden"
+  overflow: "hidden",
+  boxSizing: "border-box"
 })
 
 const forestArea = css({
@@ -239,7 +242,11 @@ export function BoardView() {
       <div className={weatherTrackArea}>
         <svg
           viewBox={`0 0 ${BOARD_FOREST_W_MM} ${BOARD_WEATHER_H_MM}`}
-          style={{ width: "100%", height: "100%", display: "block" }}
+          style={{
+            width: `calc(${BOARD_FOREST_W_MM} * var(--u))`,
+            height: `calc(${BOARD_WEATHER_H_MM} * var(--u))`,
+            display: "block"
+          }}
         >
           {/* Wind icon centered inside Box 1 (marks Wind Track & Col 1 start) */}
           <g transform={`translate(${CELL_MM / 2}, ${trackMidY})`}>
