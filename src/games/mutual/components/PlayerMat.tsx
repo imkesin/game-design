@@ -19,18 +19,13 @@ const BADGE_R_MM = 6.2
 export const MAT_W_MM = TUCK_COL_MM * 4 + TUCK_GUTTER_MM * 3 // 271.5mm
 export const MAT_H_MM = 100
 
-const TOP_SPAN_MM = TUCK_COL_MM * 3 + TUCK_GUTTER_MM * 2 // 203mm
-const TOP_EDGE_PAD_MM = (MAT_W_MM - TOP_SPAN_MM) / 2 // 34.25mm
-
 const matRoot = css({
   boxSizing: "border-box",
   background: "#ffffff",
-  border: "0.55mm solid #525252",
+  boxShadow: "inset 0 0 0 0.55mm #525252",
   display: "grid",
   gridTemplateColumns: "1fr",
-  gridTemplateRows: `calc(${TUCK_H_MM + BADGE_R_MM + 1.5} * var(--u)) 1fr calc(${
-    TUCK_H_MM + BADGE_R_MM + 1.5
-  } * var(--u))`,
+  gridTemplateRows: "calc(17.5 * var(--u)) 1fr calc(17.5 * var(--u))",
   gridTemplateAreas: `"top" "center" "bottom"`,
   fontFamily: "system-ui, -apple-system, sans-serif",
   color: "#171717",
@@ -40,19 +35,18 @@ const matRoot = css({
 const topTuckRow = css({
   gridArea: "top",
   display: "grid",
-  gridTemplateColumns:
-    `calc(${TOP_EDGE_PAD_MM} * var(--u)) repeat(3, calc(${TUCK_COL_MM} * var(--u))) calc(${TOP_EDGE_PAD_MM} * var(--u))`,
+  gridTemplateColumns: "1fr calc(66 * var(--u)) calc(66 * var(--u)) calc(66 * var(--u)) 1fr",
   gridTemplateAreas: `". s5 s6 s7 ."`,
-  columnGap: `calc(${TUCK_GUTTER_MM} * var(--u))`,
+  columnGap: "calc(2.5 * var(--u))",
   alignItems: "start"
 })
 
 const bottomTuckRow = css({
   gridArea: "bottom",
   display: "grid",
-  gridTemplateColumns: `repeat(4, calc(${TUCK_COL_MM} * var(--u)))`,
+  gridTemplateColumns: "repeat(4, calc(66 * var(--u)))",
   gridTemplateAreas: `"s1 s2 s3 s4"`,
-  columnGap: `calc(${TUCK_GUTTER_MM} * var(--u))`,
+  columnGap: "calc(2.5 * var(--u))",
   alignItems: "end"
 })
 

@@ -1,17 +1,9 @@
 import {
-  BOARD_BOTTOM_GAP_MM,
-  BOARD_BOTTOM_H_MM,
   BOARD_COLS,
-  BOARD_FOREST_H_MM,
   BOARD_FOREST_W_MM,
   BOARD_H_MM,
-  BOARD_PAD_X_MM,
-  BOARD_PAD_Y_MM,
-  BOARD_RAIL_GAP_MM,
-  BOARD_RAIL_W_MM,
   BOARD_ROWS,
   BOARD_W_MM,
-  BOARD_WEATHER_GAP_MM,
   BOARD_WEATHER_H_MM,
   CELL_MM,
   COTTAGE_SPOTS,
@@ -37,20 +29,13 @@ const boardRoot = css({
   position: "relative",
   boxSizing: "border-box",
   background: "#ffffff",
-  border: "0.55mm solid #525252",
+  boxShadow: "inset 0 0 0 0.55mm #525252",
   display: "grid",
-  gridTemplateColumns:
-    `calc(${BOARD_FOREST_W_MM} * var(--u)) calc(${BOARD_RAIL_GAP_MM} * var(--u)) calc(${BOARD_RAIL_W_MM} * var(--u))`,
+  gridTemplateColumns: "calc(450 * var(--u)) calc(7 * var(--u)) calc(52 * var(--u))",
   gridTemplateRows:
-    `calc(${BOARD_WEATHER_H_MM} * var(--u)) calc(${BOARD_WEATHER_GAP_MM} * var(--u)) calc(${BOARD_FOREST_H_MM} * var(--u)) calc(${BOARD_BOTTOM_GAP_MM} * var(--u)) calc(${BOARD_BOTTOM_H_MM} * var(--u))`,
-  gridTemplateAreas: `
-    "weather . brand"
-    ". . ."
-    "forest . rail"
-    ". . rail"
-    "bottom . rail"
-  `,
-  padding: `calc(${BOARD_PAD_Y_MM} * var(--u)) calc(${BOARD_PAD_X_MM} * var(--u))`,
+    "calc(22 * var(--u)) calc(5 * var(--u)) calc(300 * var(--u)) calc(8 * var(--u)) calc(46 * var(--u))",
+  gridTemplateAreas: `"weather . brand" ". . ." "forest . rail" ". . rail" "bottom . rail"`,
+  padding: "calc(7 * var(--u)) calc(6 * var(--u))",
   fontFamily: "system-ui, -apple-system, sans-serif",
   color: "#171717"
 })
@@ -67,12 +52,12 @@ const weatherTrackArea = css({
 const forestArea = css({
   gridArea: "forest",
   position: "relative",
-  width: `calc(${BOARD_FOREST_W_MM} * var(--u))`,
-  height: `calc(${BOARD_FOREST_H_MM} * var(--u))`,
+  width: "calc(450 * var(--u))",
+  height: "calc(300 * var(--u))",
   display: "grid",
-  gridTemplateColumns: `repeat(${BOARD_COLS}, calc(${CELL_MM} * var(--u)))`,
-  gridTemplateRows: `repeat(${BOARD_ROWS}, calc(${CELL_MM} * var(--u)))`,
-  border: "0.6mm solid #404040",
+  gridTemplateColumns: "repeat(9, calc(50 * var(--u)))",
+  gridTemplateRows: "repeat(6, calc(50 * var(--u)))",
+  outline: "0.6mm solid #404040",
   background: "#f8f8f7",
   boxSizing: "border-box"
 })
